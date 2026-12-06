@@ -31,7 +31,7 @@ public class TrmnlDashboardTests
             ["Dashboard:Devices:0:Layout"] = "home",
             ["Dashboard:Devices:1:Id"] = PlannedDeviceId,
             ["Dashboard:Devices:1:Name"] = "Hall <&> TRMNL",
-            ["Dashboard:Devices:1:Layout"] = "schnorbit",
+            ["Dashboard:Devices:1:Layout"] = "homelab",
             ["Dashboard:Metrics:0:Id"] = "steps",
             ["Dashboard:Metrics:0:Label"] = "Steps",
             ["Dashboard:Layouts:0:Id"] = "weather-only",
@@ -53,7 +53,7 @@ public class TrmnlDashboardTests
 
     [TestMethod]
     [DataRow("home")]
-    [DataRow("schnorbit")]
+    [DataRow("homelab")]
     public async Task Dashboard_Preview_ReturnsOneBitPng800x480(string layout)
     {
         var response = await m_client.GetAsync($"/dashboards/{layout}.png?device=TEST");
@@ -185,7 +185,7 @@ public class TrmnlDashboardTests
         StringAssert.Contains(html, "Planned screens");
         StringAssert.Contains(html, PlannedDeviceId);
         StringAssert.Contains(html, "not seen yet");
-        StringAssert.Contains(html, "/dashboards/schnorbit.png?device=Hall%20%3C%26%3E%20TRMNL");
+        StringAssert.Contains(html, "/dashboards/homelab.png?device=Hall%20%3C%26%3E%20TRMNL");
     }
 
     [TestMethod]
@@ -220,7 +220,7 @@ public class TrmnlDashboardTests
             .Select(m => WebUtility.HtmlDecode(m.Groups[1].Value))
             .ToList();
 
-        foreach (var layout in new[] { "home", "schnorbit", "weather-only" })
+        foreach (var layout in new[] { "home", "homelab", "weather-only" })
         {
             CollectionAssert.Contains(sources, $"/dashboards/{layout}.png", $"the {layout} layout has a preview");
         }

@@ -39,7 +39,7 @@ home, my services, and my own numbers, so that I see what matters without openin
 - `Dashboard:Devices` maps a device ID to a layout and a header name. A device that isn't mapped
   shows the `setup` layout: one `setup` card with its ID and the two settings that map it. The
   setup layout isn't offered as a built-in layout.
-- The built-in layouts are `home` (metric, metric bars, weather, home) and `schnorbit`
+- The built-in layouts are `home` (metric, metric bars, weather, home) and `homelab`
   (services, pack, scores).
 - `Dashboard:Layouts` adds layouts. A slot is `Card`, `X`, `Y`, `Width`, `Height`, and an
   optional `Option`. A configured layout with a built-in ID replaces the built-in one.
@@ -55,7 +55,7 @@ home, my services, and my own numbers, so that I see what matters without openin
 | `metric-bars` | Daily or weekly bars from zero, with a scale | `Metrics` | Metric ID |
 | `weather` | Conditions, temperature, high and low, and 5 forecast days | `Weather` | |
 | `home` | Sensor rows, the last activity, and a fresh note | `Home`, `Note` | |
-| `services` | Health checks, with services that are down first in black bands | `Services` | |
+| `services` | Health checks, with services that are down first in black bands | `Services` | Title; "Services" when empty |
 | `pack` | The top 5 named pets by photo count | `Pack` | |
 | `scores` | This week's top 3 Floppy Schnauzer scores, and a fresh note | `WeeklyScores`, `Note` | |
 | `setup` | The device's ID and the settings that map it | The header name, which is the ID | |

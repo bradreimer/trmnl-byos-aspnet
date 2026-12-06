@@ -58,7 +58,7 @@ public sealed class DashboardDevice
     /// <summary>Name shown in the header bar, such as <c>TRMNL-001</c>.</summary>
     public string? Name { get; set; }
 
-    /// <summary>A built-in layout, such as <c>home</c> or <c>schnorbit</c>, or one of yours.</summary>
+    /// <summary>A built-in layout, such as <c>home</c> or <c>homelab</c>, or one of yours.</summary>
     public string Layout { get; set; } = "home";
 }
 

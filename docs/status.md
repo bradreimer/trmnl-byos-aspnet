@@ -7,7 +7,7 @@ implemented on the branch `claude/eloquent-allen-95hrt8`, and none is released y
 will be `v0.2.0`, after the branch merges and CI passes on `main`.
 
 **Not checked on a real device yet:** the dashboards were checked as PNGs, at
-`/dashboards/home.png` and `/dashboards/schnorbit.png`, not on a TRMNL panel.
+`/dashboards/home.png` and `/dashboards/homelab.png`, not on a TRMNL panel.
 
 ## Completed
 
@@ -53,8 +53,12 @@ None.
 These need the maintainer:
 
 - Review and merge the branch, then tag `v0.2.0`.
-- On Schnorbit, move from `trmnl.env` to `.env`, as
-  [Running on Schnorbit](knowledge/running-on-schnorbit.md#move-from-the-2025-setup) describes,
+- On the home server, move from `trmnl.env` to `.env`, as
+  [Running on a home lab](knowledge/running-on-a-home-lab.md#move-from-the-2025-setup) describes,
   and check both devices.
-- Check one live Open-Meteo answer against the parser, from Schnorbit:
-  `curl -s http://schnorbit:2300/dashboards/home.png -o home.png`.
+- Start the server with `docker/compose.homelab.yml`. To keep the second device's old layout
+  name and card title, define that layout in `.env`, as
+  [Running on a home lab](knowledge/running-on-a-home-lab.md#use-your-own-layout-name-and-title)
+  describes. The server refuses to start with an unknown layout.
+- Check one live Open-Meteo answer against the parser, from the home server:
+  `curl -s http://<server>:2300/dashboards/home.png -o home.png`.

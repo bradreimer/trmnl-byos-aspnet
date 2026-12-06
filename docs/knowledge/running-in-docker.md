@@ -1,8 +1,8 @@
 # Running in Docker
 
 This document shows how to run the server in Docker, either from the published image or built
-from this repository, and lists every setting in `.env`. To run it on Schnorbit with the other
-projects, see [Running on Schnorbit](running-on-schnorbit.md).
+from this repository, and lists every setting in `.env`. To run it on a home lab with the other
+projects, see [Running on a home lab](running-on-a-home-lab.md).
 
 ## Run the published image
 
@@ -65,7 +65,7 @@ and stops with a message that names a wrong one.
 | --- | --- | --- |
 | `PORT` | `2300` | Port on the host that Compose maps to the server's port 3000. |
 | `TZ` | `America/Vancouver` | Time zone of the container. |
-| `TRMNL_IMAGE` | `ghcr.io/bradreimer/trmnl-byos-aspnet:latest` | Image that `compose.schnorbit.yml` runs. Use `:edge` to try `main`. |
+| `TRMNL_IMAGE` | `ghcr.io/bradreimer/trmnl-byos-aspnet:latest` | Image that `compose.homelab.yml` runs. Use `:edge` to try `main`. |
 
 ### Dashboards
 
@@ -76,10 +76,10 @@ and stops with a message that names a wrong one.
 | `Dashboard__Demo` | `true` | Draw sample data instead of calling any source. Commented out in `.env.example`. |
 | `Dashboard__Devices__0__Id` | `AA:BB:CC:DD:EE:01` | The device's MAC address, from the landing page. |
 | `Dashboard__Devices__0__Name` | `TRMNL-001` | Name in the header bar. |
-| `Dashboard__Devices__0__Layout` | `home` | A built-in layout (`home`, `schnorbit`) or one of yours. |
+| `Dashboard__Devices__0__Layout` | `home` | A built-in layout (`home`, `homelab`) or one of yours. |
 | `Dashboard__Devices__1__Id` | `AA:BB:CC:DD:EE:02` | The second device. |
 | `Dashboard__Devices__1__Name` | `TRMNL-002` | |
-| `Dashboard__Devices__1__Layout` | `schnorbit` | |
+| `Dashboard__Devices__1__Layout` | `homelab` | |
 
 Other dashboard settings, such as `Dashboard__CacheSeconds` and
 `Dashboard__Layouts`, are described in the [dashboards spec](../specs/dashboards.md).
