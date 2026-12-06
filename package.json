@@ -1,0 +1,14 @@
+{
+  "name": "trmnl-byos-aspnet",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A self-hosted TRMNL server that draws dashboards for your e-ink displays.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec \"tests/**/*.test.mjs\""
+  }
+}

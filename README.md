@@ -1,98 +1,76 @@
-# TRMNL BYOS Server (ASP.NET Core)
+# TRMNL BYOS server
 
-A lightweight, self‑contained .NET server that implements the TRMNL BYOS firmware API and the image ingestion API used by TRMNL HA (Home Assistant). This project is designed to run cleanly on Synology, Docker, Linux, or any container host.
-
-## API Reference
-
-This implementation is based on the TRMNL BYOS API documentation at:
-
-[https://github.com/usetrmnl/byos_hanami/blob/main/doc/api.adoc](https://github.com/usetrmnl/byos_hanami/blob/main/doc/api.adoc)
-
-The firmware interacts with three core endpoints:
-
-1. GET `/api/setup`
-2. GET `/api/display`
-3. POST `/api/log`
-
-For compatibility with older clients, POST `/api/logs` is also accepted as an alias.
-
-The BYOD server also supports:
-
-1. POST `/api/screens/{id}/image`
-2. GET `/screens/{id}.jpg`
-3. GET `/` (default landing page with service/device status)
-4. GET `/health` (JSON health check)
-5. GET `/dashboards/{layout}.png` (live dashboard preview: `home` or `schnorbit`)
-6. POST `/api/dashboard/note` (show a short message, such as a doorbell compliment)
-
-All request/response bodies are strongly typed using C# type-safe objects (DTOs).
-
-## Features
-
-- Fully type‑safe minimal API (ASP.NET Core)
-- Implements all firmware endpoints from the TRMNL BYOS spec
-- Supports BYOD image upload and retrieval
-- Automatically retains only the latest 10 uploaded images per device (configurable via `Uploads:MaxImagesPerDevice`)
-- Self‑contained Linux‑x64 Docker image
-- Synology‑friendly `docker-compose.yml`
-- In‑memory screen registry with disk‑backed image storage
-- Clean, extendable architecture
-
-## Dashboards
-
-The server can draw its own screens. Map a device to a layout, and each display poll returns a
-fresh 1-bit PNG built from Home Assistant, immich-dog-tagger, Floppy Schnauzer, and health checks
-of your other services.
+A self-hosted server for [TRMNL](https://usetrmnl.com/) e-ink displays, in ASP.NET Core. It speaks
+the TRMNL [BYOS firmware API](https://github.com/usetrmnl/byos_hanami/blob/main/doc/api.adoc), so
+your devices need no cloud, and it draws its own dashboards: each time a device wakes up, the
+server draws a fresh 800 × 480 black-and-white image from your numbers, the weather, your home,
+and your other services.
 
 | `home` | `schnorbit` |
 | --- | --- |
-| ![Home layout](docs/images/dashboard-home.png) | ![Schnorbit layout](docs/images/dashboard-schnorbit.png) |
+| ![The home layout: a tracked number with its trend, weekly bars, the weather, and home sensors](docs/knowledge/images/dashboard-home.png) | ![The schnorbit layout: service health, named pets, and game scores](docs/knowledge/images/dashboard-schnorbit.png) |
 
-To try it with sample data, run the server with `Dashboard__Demo=true` and open
-`/dashboards/home.png`. To deploy it on Schnorbit, see [Run the dashboards on Schnorbit](docs/SCHNORBIT.md).
+## Features
 
-Devices that you don't map keep the upload flow.
+- **Dashboards drawn on the server.** Seven cards (a big number, its bars, weather, home sensors,
+  service health, your pets, and game scores) arranged by layouts that you can change in settings.
+- **Your own history.** Push any number to `POST /api/metrics/{id}`, or sample a Home Assistant
+  entity, and chart it by day or week for up to 400 days.
+- **Weather without a key**, from Open-Meteo.
+- **Uploads still work.** A device that isn't mapped to a dashboard shows the images you push to
+  it, as before.
+- **One small container** for amd64 and arm64, with a health check.
 
-## Running with Docker
+## Install
+
+You need Docker. Copy the settings, fill them in, and start the server:
 
 ```bash
-docker compose up -d --build
+curl -fsSLO https://raw.githubusercontent.com/bradreimer/trmnl-byos-aspnet/main/.env.example
+mv .env.example .env        # then edit .env
+docker run -d --name trmnl_byos -p 2300:3000 -v trmnl-data:/data \
+  --env-file .env --restart unless-stopped ghcr.io/bradreimer/trmnl-byos-aspnet:latest
 ```
 
-Server will be available at:
+Then point each TRMNL at `http://<this machine>:2300` in its Wi-Fi setup portal.
 
-[http://localhost:2300](http://localhost:2300)
+To try the dashboards first, add `-e Dashboard__Demo=true` and open
+`http://localhost:2300/dashboards/home.png`.
 
-Images are stored in:
+## Use
 
-```plain
-./data/
-```
+- Open `http://<server>:2300` to see every device that has checked in, with its ID, battery, and
+  latest screen.
+- Map a device to a layout in `.env`, with `Dashboard__Devices__0__Id` and
+  `Dashboard__Devices__0__Layout`. The device shows the dashboard from its next wake-up.
+- Push a reading to a metric:
 
-## Project Structure
+  ```bash
+  curl -X POST http://<server>:2300/api/metrics/ea -H "Content-Type: application/json" -d '{"value": 32.7}'
+  ```
 
-```plain
-TrmnlByos/
-  Program.cs
-  Models/
-    SetupModel.cs
-    LogModels.cs
-    DisplayModels.cs
-    DashboardModels.cs
-    ScreenInfo.cs
-  Dashboard/
-    DashboardOptions.cs       settings bound from "Dashboard"
-    DashboardDataService.cs   Home Assistant + Schnorbit service calls, cached
-    DashboardRenderer.cs      home and schnorbit layouts
-    Icons.cs                  weather and sensor icons
-    MonochromePng.cs          dithering + 1-bit PNG encoder
-  Fonts/                      Inter (SIL OFL 1.1)
-docs/SCHNORBIT.md
-Dockerfile
-docker-compose.yml
-docker-compose.schnorbit.yml
-trmnl.env.example
-README.md
-AGENTS.md
-.gitignore
-```
+- Show a short note, such as a doorbell compliment, for 12 hours:
+
+  ```bash
+  curl -X POST http://<server>:2300/api/dashboard/note -H "Content-Type: application/json" \
+    -d '{"title": "Doorbell", "text": "Nice hat!"}'
+  ```
+
+- Push an image to a device that isn't mapped: `POST /api/screens/{id}/image` with the PNG or JPEG
+  as the body.
+
+Every setting is listed in [Running in Docker](docs/knowledge/running-in-docker.md). To run it
+beside Home Assistant and Immich, see [Running on Schnorbit](docs/knowledge/running-on-schnorbit.md).
+
+## Documentation
+
+- [Running in Docker](docs/knowledge/running-in-docker.md): image tags, `/data`, and every setting.
+- [Dashboards spec](docs/specs/dashboards.md): devices, layouts, cards, and sources.
+- [Firmware API spec](docs/specs/firmware-api.md): the endpoints the devices call.
+- [Documentation map](docs/README.md): guidelines, decisions, specs, and status.
+- [Contributing](CONTRIBUTING.md): how to build, test, and change the server.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The Inter font is under the SIL Open Font License 1.1; see
+`apps/server/src/TrmnlByos.Dashboard/Fonts/OFL.txt`.
