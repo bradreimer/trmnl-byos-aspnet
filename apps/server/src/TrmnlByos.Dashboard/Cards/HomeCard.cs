@@ -36,7 +36,7 @@ public sealed class HomeCard : IDashboardCard
             var rows = home.Sensors.Select(s => (s.Icon, s.Label, s.Value)).ToList();
             if (home.Activity is { } activity)
             {
-                rows.Add(("door", activity.Label, DashboardMath.FormatAgo(activity.LastChanged, context.Render.Now)));
+                rows.Add(("door", activity.Label, activity.At is { } at ? DashboardMath.FormatAgo(at, context.Render.Now) : "—"));
             }
 
             foreach (var (icon, label, value) in rows.Take(maxRows))

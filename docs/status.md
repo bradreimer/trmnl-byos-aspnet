@@ -43,6 +43,9 @@ will be `v0.2.0`, after the branch merges and CI passes on `main`.
   `metrics.jsonl`.
 - [#16](https://github.com/bradreimer/trmnl-byos-aspnet/issues/16) The landing page shows the planned screen of every mapped device, before
   it first polls, and a preview of every layout.
+- [#23](https://github.com/bradreimer/trmnl-byos-aspnet/issues/23) The Home card's activity row reads the event time from the state of a
+  `device_class: timestamp` sensor, such as Ring's last activity, instead of `last_changed`,
+  which moved whenever the sensor blipped through `unknown`. An `unknown` time shows a dash.
 
 ## In progress
 

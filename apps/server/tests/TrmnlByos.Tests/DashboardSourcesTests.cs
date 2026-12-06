@@ -106,7 +106,7 @@ public class DashboardSourcesTests
         Assert.IsNotNull(data.Home);
         Assert.AreEqual("21.4 °C", data.Home.Sensors[0].Value);
         Assert.AreEqual("41%", data.Home.Sensors[1].Value);
-        Assert.AreEqual(new DateTimeOffset(2026, 12, 6, 17, 32, 0, TimeSpan.Zero), data.Home.Activity!.LastChanged);
+        Assert.AreEqual(new DateTimeOffset(2026, 12, 6, 17, 32, 0, TimeSpan.Zero), data.Home.Activity!.At);
 
         Assert.IsNotNull(data.Pack);
         Assert.AreEqual(16, data.Pack.Detected);
@@ -120,6 +120,36 @@ public class DashboardSourcesTests
         Assert.IsFalse(data.Services.Single(s => s.Name == "Down").IsUp);
 
         Assert.IsTrue(handler.SawBearerToken, "Home Assistant calls must send the token.");
+    }
+
+    [TestMethod]
+    [DataRow("2026-12-06T00:34:01+00:00", "2026-12-06T00:34:01+00:00")]
+    [DataRow("unknown", null)]
+    [DataRow("unavailable", null)]
+    public void HomeAssistant_ActivityTime_TimestampSensor_UsesTheState(string state, string? expected)
+    {
+        // Ring's last activity: last_changed moved when the state blipped through "unknown", hours after the event.
+        using var json = JsonDocument.Parse($$"""
+            {"entity_id":"sensor.front_door_last_activity","state":"{{state}}",
+             "attributes":{"device_class":"timestamp","category":"motion"},
+             "last_changed":"2026-12-06T05:46:29.754890+00:00"}
+            """);
+
+        var at = HomeAssistantClient.ActivityTime(json.RootElement);
+
+        Assert.AreEqual(expected is null ? null : DateTimeOffset.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), at);
+    }
+
+    [TestMethod]
+    public void HomeAssistant_ActivityTime_BinarySensor_UsesLastChanged()
+    {
+        using var json = JsonDocument.Parse("""
+            {"entity_id":"binary_sensor.front_door","state":"off",
+             "attributes":{"device_class":"door"},
+             "last_changed":"2026-12-06T17:32:00+00:00"}
+            """);
+
+        Assert.AreEqual(new DateTimeOffset(2026, 12, 6, 17, 32, 0, TimeSpan.Zero), HomeAssistantClient.ActivityTime(json.RootElement));
     }
 
     [TestMethod]

@@ -78,6 +78,19 @@ public class RendererTests
     }
 
     [TestMethod]
+    public void HomeCard_ActivityWithoutTime_DrawsADash()
+    {
+        var data = DemoData.Create(s_now, TimeZoneInfo.Utc);
+        var unknown = data with { Home = data.Home! with { Activity = data.Home.Activity! with { At = null } } };
+
+        var known = DashboardRenderer.RenderPng(FullScreen("home"), data, s_context);
+        var dash = DashboardRenderer.RenderPng(FullScreen("home"), unknown, s_context);
+
+        PngAssert.IsOneBitPanelImage(dash);
+        CollectionAssert.AreNotEqual(known, dash, "an unknown time draws a dash in place of \"58 min ago\"");
+    }
+
+    [TestMethod]
     public void Registry_IdsAreUnique()
     {
         var ids = CardRegistry.All.Select(c => c.Id).ToList();
