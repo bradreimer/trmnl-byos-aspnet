@@ -53,4 +53,12 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 # Dashboard secrets (Home Assistant token)
+
+# Secrets and local settings. .env.example is the template and is committed.
+.env
+.env.*
+!.env.example
 trmnl.env
+
+# Node.js, for the organization tests
+node_modules/

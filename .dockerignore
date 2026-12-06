@@ -1,0 +1,13 @@
+# Keep the build context small, and keep secrets out of it.
+.env
+.env.*
+.git
+.github
+.vscode
+.idea
+**/bin
+**/obj
+**/node_modules
+docs
+tests
+apps/server/tests
