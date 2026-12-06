@@ -12,4 +12,14 @@ public sealed record ScreenInfo(
     string? Firmware,
     int? RefreshRate,
     DateTimeOffset LastSeen
-);
+)
+{
+    /// <summary>Battery voltage from the last display poll, when the firmware sent it.</summary>
+    public double? BatteryVoltage { get; init; }
+
+    /// <summary>Wi-Fi signal strength (dBm) from the last display poll, when the firmware sent it.</summary>
+    public int? WifiRssi { get; init; }
+
+    /// <summary>Dashboard layout this device shows, or null when it shows uploaded images.</summary>
+    public string? Layout { get; init; }
+}

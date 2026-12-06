@@ -22,6 +22,8 @@ The BYOD server also supports:
 2. GET `/screens/{id}.jpg`
 3. GET `/` (default landing page with service/device status)
 4. GET `/health` (JSON health check)
+5. GET `/dashboards/{layout}.png` (live dashboard preview: `home` or `schnorbit`)
+6. POST `/api/dashboard/note` (show a short message, such as a doorbell compliment)
 
 All request/response bodies are strongly typed using C# type-safe objects (DTOs).
 
@@ -35,6 +37,21 @@ All request/response bodies are strongly typed using C# type-safe objects (DTOs)
 - Synology‑friendly `docker-compose.yml`
 - In‑memory screen registry with disk‑backed image storage
 - Clean, extendable architecture
+
+## Dashboards
+
+The server can draw its own screens. Map a device to a layout, and each display poll returns a
+fresh 1-bit PNG built from Home Assistant, immich-dog-tagger, Floppy Schnauzer, and health checks
+of your other services.
+
+| `home` | `schnorbit` |
+| --- | --- |
+| ![Home layout](docs/images/dashboard-home.png) | ![Schnorbit layout](docs/images/dashboard-schnorbit.png) |
+
+To try it with sample data, run the server with `Dashboard__Demo=true` and open
+`/dashboards/home.png`. To deploy it on Schnorbit, see [Run the dashboards on Schnorbit](docs/SCHNORBIT.md).
+
+Devices that you don't map keep the upload flow.
 
 ## Running with Docker
 
@@ -58,12 +75,23 @@ Images are stored in:
 TrmnlByos/
   Program.cs
   Models/
-      SetupModel.cs
+    SetupModel.cs
     LogModels.cs
     DisplayModels.cs
+    DashboardModels.cs
     ScreenInfo.cs
+  Dashboard/
+    DashboardOptions.cs       settings bound from "Dashboard"
+    DashboardDataService.cs   Home Assistant + Schnorbit service calls, cached
+    DashboardRenderer.cs      home and schnorbit layouts
+    Icons.cs                  weather and sensor icons
+    MonochromePng.cs          dithering + 1-bit PNG encoder
+  Fonts/                      Inter (SIL OFL 1.1)
+docs/SCHNORBIT.md
 Dockerfile
 docker-compose.yml
+docker-compose.schnorbit.yml
+trmnl.env.example
 README.md
 AGENTS.md
 .gitignore

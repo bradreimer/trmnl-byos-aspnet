@@ -10,9 +10,17 @@ public class TrmnlWebApplicationFactory : WebApplicationFactory<Program>
     private readonly string m_testDataDirectory;
     private readonly string? m_previousTestDataDir;
     private readonly string? m_previousMaxImageBytes;
+    private readonly IReadOnlyDictionary<string, string?> m_settings;
 
     public TrmnlWebApplicationFactory()
+        : this(new Dictionary<string, string?>())
     {
+    }
+
+    /// <param name="settings">Extra configuration, such as <c>Dashboard:Demo</c>, keyed with colons.</param>
+    public TrmnlWebApplicationFactory(IReadOnlyDictionary<string, string?> settings)
+    {
+        m_settings = settings;
         m_testDataDirectory = Path.Combine(Path.GetTempPath(), "trmnl-tests", Guid.NewGuid().ToString());
         Directory.CreateDirectory(m_testDataDirectory);
 
@@ -28,6 +36,11 @@ public class TrmnlWebApplicationFactory : WebApplicationFactory<Program>
 
         // Override environment variable to use test directory
         builder.UseEnvironment("Testing");
+
+        foreach (var (key, value) in m_settings)
+        {
+            builder.UseSetting(key, value);
+        }
 
         builder.ConfigureServices(services =>
         {

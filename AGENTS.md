@@ -54,6 +54,22 @@ Compatibility alias: `POST /api/logs`.
 
 - Returns the stored image.
 
+### 6. `GET /dashboards/{layout}.png`
+
+- Renders a live preview of a dashboard layout (`home` or `schnorbit`). Optional `?device=` sets the header name.
+
+### 7. `POST /api/dashboard/note`
+
+- Accepts a `NoteRequest` DTO (`text`, optional `title`), stores it in memory, and shows it on dashboards for 12 hours.
+
+### Dashboard rendering
+
+- `GET /api/display` renders a dashboard for devices mapped under `Dashboard:Devices` (or all devices when `Dashboard:DefaultLayout` is set),
+  stores it like an upload, and returns `Dashboard:RefreshSeconds` as `refresh_rate`. Other devices keep the upload flow.
+- Code lives under `Dashboard/`: options, data fetching (`DashboardDataService`), drawing (`DashboardRenderer`, `Icons`),
+  and the 1-bit PNG encoder (`MonochromePng`). Fonts are embedded from `Fonts/` (Inter, OFL 1.1).
+- Deployment on Schnorbit is described in `docs/SCHNORBIT.md`.
+
 ---
 
 ## Type-Safe DTOs
@@ -65,6 +81,7 @@ Models/
 SetupModel.cs
 LogModels.cs
 DisplayModels.cs
+DashboardModels.cs
 ScreenInfo.cs
 ```
 
