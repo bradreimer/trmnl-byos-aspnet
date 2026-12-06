@@ -15,11 +15,13 @@ public sealed record DashboardData(
     VisitorNote? Note,
     PackStats? Pack,
     IReadOnlyList<ScoreRow>? WeeklyScores,
-    IReadOnlyList<ServiceStatus>? Services)
+    IReadOnlyList<ServiceStatus>? Services,
+    CountdownInfo? Countdown,
+    IReadOnlyDictionary<string, WeatherInfo> Places)
 {
     /// <summary>Data with every source missing.</summary>
     public static DashboardData Empty(DateTimeOffset fetchedAt) =>
-        new(fetchedAt, new Dictionary<string, MetricSeries>(), null, null, null, null, null, null);
+        new(fetchedAt, new Dictionary<string, MetricSeries>(), null, null, null, null, null, null, null, new Dictionary<string, WeatherInfo>());
 }
 
 /// <summary>Who the image is for and when. Shown in the header bar.</summary>
@@ -64,6 +66,23 @@ public sealed record WeatherInfo(
     double? Low,
     string Unit,
     IReadOnlyList<ForecastDay> Forecast);
+
+/// <summary>
+/// A date to count down to, such as the first day of a trip. The card works out the days left
+/// from <see cref="RenderContext.Today"/>, so the numbers change at midnight even between fetches.
+/// </summary>
+/// <param name="Start">When the wait began, for the progress bar. Null hides the bar.</param>
+public sealed record CountdownInfo(string Title, DateOnly Date, DateOnly? Start);
+
+/// <summary>Where a countdown stands on one day. See <see cref="DashboardMath.Countdown"/>.</summary>
+/// <param name="Days">Days to go: 0 on the day itself, negative after it.</param>
+/// <param name="Progress">The share of the wait that has passed, 0 to 1, or null without a start date.</param>
+/// <param name="Milestone">The next milestone at or below <paramref name="Days"/>, or null when none is left.</param>
+public sealed record CountdownState(int Days, double? Progress, int? Milestone)
+{
+    /// <summary>Days until <see cref="Milestone"/>; 0 means it is today.</summary>
+    public int? DaysToMilestone => Days - Milestone;
+}
 
 /// <summary>One forecast day.</summary>
 public sealed record ForecastDay(DateOnly Day, string Condition, double? High, double? Low, double? Precipitation);

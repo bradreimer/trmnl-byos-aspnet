@@ -6,7 +6,10 @@ using TrmnlByos.Dashboard.Drawing;
 
 namespace TrmnlByos.Dashboard.Cards;
 
-/// <summary>Current conditions, today's high and low, and the next 5 days.</summary>
+/// <summary>
+/// Current conditions, today's high and low, and the next 5 days. An empty option shows the home
+/// weather; an option names one of <c>Dashboard:Weather:Places</c>, such as <c>orlando</c>.
+/// </summary>
 public sealed class WeatherCard : IDashboardCard
 {
     /// <inheritdoc/>
@@ -17,7 +20,9 @@ public sealed class WeatherCard : IDashboardCard
     {
         var (canvas, card) = (context.Canvas, context.Bounds);
         Chrome.Frame(canvas, card);
-        var weather = context.Data.Weather;
+        var weather = string.IsNullOrWhiteSpace(context.Option)
+            ? context.Data.Weather
+            : context.Data.Places.GetValueOrDefault(context.Option);
         using var conditionFont = Typography.SemiBold(24);
         using var subFont = Typography.Regular(15);
         using var tempFont = Typography.Bold(38);
@@ -28,7 +33,8 @@ public sealed class WeatherCard : IDashboardCard
         if (weather is null)
         {
             canvas.DrawText("Weather", card.Left + Chrome.Padding, card.Top + 32, SKTextAlign.Left, conditionFont, black);
-            Chrome.Hint(canvas, "Set Dashboard:Weather", card.Left + Chrome.Padding, card.Top + 60, card.Width - 36);
+            var hint = string.IsNullOrWhiteSpace(context.Option) ? "Set Dashboard:Weather" : $"Set Dashboard:Weather:Places for \"{context.Option}\"";
+            Chrome.Hint(canvas, hint, card.Left + Chrome.Padding, card.Top + 60, card.Width - 36);
             return;
         }
 

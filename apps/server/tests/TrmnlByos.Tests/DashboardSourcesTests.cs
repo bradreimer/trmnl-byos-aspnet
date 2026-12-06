@@ -171,6 +171,47 @@ public class DashboardSourcesTests
     }
 
     [TestMethod]
+    public async Task Service_CountdownAndPlaces_FillTheirMembers()
+    {
+        var handler = new RouteHandler(new Dictionary<string, (HttpStatusCode, string)>
+        {
+            ["GET ha/api/states/input_datetime.trip_start"] = (HttpStatusCode.OK, """{"state":"2027-03-15","attributes":{"has_date":true,"has_time":false}}"""),
+            ["GET ha/api/states/input_datetime.countdown_start"] = (HttpStatusCode.OK, """{"state":"unknown","attributes":{}}"""),
+            ["GET v1/forecast"] = (HttpStatusCode.OK, OpenMeteoSample),
+        });
+        var options = new DashboardOptions
+        {
+            HomeAssistant = new HomeAssistantOptions { BaseUrl = "http://test/ha", Token = "token" },
+            Countdown = new CountdownOptions { Title = "Trip", Entity = "input_datetime.trip_start", StartEntity = "input_datetime.countdown_start" },
+            Weather = new WeatherOptions
+            {
+                BaseUrl = new Uri("http://test/"),
+                Places = [new WeatherPlaceOptions { Id = "orlando", Name = "Orlando", Latitude = 28.4195, Longitude = -81.5812 }],
+            },
+        };
+        var service = NewService(handler, options, NewStore());
+
+        var data = await service.GetDataAsync(CancellationToken.None);
+
+        Assert.AreEqual(new CountdownInfo("Trip", new DateOnly(2027, 3, 15), null), data.Countdown, "a start that isn't a date hides the progress bar");
+        Assert.IsNull(data.Weather, "the home location isn't set");
+        Assert.AreEqual("Orlando", data.Places["ORLANDO"].Location, "place IDs ignore case");
+        Assert.IsTrue(handler.Requests.Any(u => u.Query.Contains("latitude=28.4195&longitude=-81.5812", StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
+    [DataRow("2027-03-15", "2027-03-15")]
+    [DataRow("2027-03-15 09:30:00", "2027-03-15")]
+    [DataRow("unavailable", null)]
+    [DataRow("15/03/2027", null)]
+    public void Countdown_DateState_ReadsTheDatePart(string state, string? expected)
+    {
+        using var json = JsonDocument.Parse($$"""{"state":"{{state}}"}""");
+
+        Assert.AreEqual(expected is null ? null : DateOnly.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), CountdownSource.DateState(json.RootElement));
+    }
+
+    [TestMethod]
     public void OpenMeteo_Parse_MapsCodesAndDays()
     {
         using var json = JsonDocument.Parse(OpenMeteoSample);
@@ -213,6 +254,7 @@ public class DashboardSourcesTests
             new DogTaggerSource(factory, NullLogger<DogTaggerSource>.Instance),
             new FloppySchnauzerSource(factory),
             new ServiceChecksSource(factory),
+            new CountdownSource(homeAssistant),
         ];
         return new DashboardService(sources, new FixedOptionsMonitor(options), time ?? new FixedTimeProvider(s_now), NullLogger<DashboardService>.Instance);
     }

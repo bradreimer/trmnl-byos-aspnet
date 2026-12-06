@@ -8,6 +8,9 @@ public static class DemoData
     /// <summary>The ID of the sample metric.</summary>
     public const string MetricId = "commute";
 
+    /// <summary>The ID of the sample weather place.</summary>
+    public const string PlaceId = "away";
+
     /// <summary>Builds the sample data, with dates relative to <paramref name="now"/>.</summary>
     public static DashboardData Create(DateTimeOffset now, TimeZoneInfo zone)
     {
@@ -84,6 +87,26 @@ public static class DemoData
                 new("Floppy Schnauzer", true, 6),
                 new("Doorbell compliments", false, null),
                 new("Traefik", true, 4),
-            ]);
+            ],
+            Countdown: new CountdownInfo("The big trip", today.AddDays(100), today.AddDays(-26)),
+            Places: new Dictionary<string, WeatherInfo>(StringComparer.OrdinalIgnoreCase)
+            {
+                [PlaceId] = new WeatherInfo(
+                    Condition: "sunny",
+                    Location: "Orlando",
+                    Temperature: 24.5,
+                    High: 26,
+                    Low: 15,
+                    Unit: "°C",
+                    Forecast:
+                    [
+                        new(today, "sunny", 26, 15, 0),
+                        new(today.AddDays(1), "partlycloudy", 27, 16, 0),
+                        new(today.AddDays(2), "pouring", 25, 18, 12.4),
+                        new(today.AddDays(3), "sunny", 24, 14, 0),
+                        new(today.AddDays(4), "sunny", 25, 13, 0),
+                        new(today.AddDays(5), "partlycloudy", 26, 15, 0),
+                    ]),
+            });
     }
 }

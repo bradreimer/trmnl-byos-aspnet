@@ -25,7 +25,8 @@ box and never calls a reporter. A layout is the page plan: which column goes in 
    ├─ HomeStateSource ─────▶│ DashboardData│──────────▶│ DashboardRenderer.RenderPng
    ├─ DogTaggerSource ─────▶│ (one member  │           │   header bar
    ├─ FloppySchnauzerSource▶│  per source) │           │   for each slot: card.Draw
-   └─ ServiceChecksSource ─▶└──────────────┘           │   MonochromePng.Encode
+   ├─ ServiceChecksSource ─▶│              │           │   MonochromePng.Encode
+   └─ CountdownSource ─────▶└──────────────┘           │        │
                                                        │        │
  ScreenStore.AddImage ◀────────────────── 1-bit PNG ───┼────────┘
    in memory: /screens/<hash>.png

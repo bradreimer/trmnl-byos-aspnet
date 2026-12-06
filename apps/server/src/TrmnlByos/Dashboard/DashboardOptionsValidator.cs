@@ -49,6 +49,29 @@ public sealed partial class DashboardOptionsValidator : IValidateOptions<Dashboa
             problems.Add("Dashboard:Weather:TemperatureUnit must be celsius or fahrenheit.");
         }
 
+        var placeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var place in options.Weather.Places)
+        {
+            if (!MetricIdPattern().IsMatch(place.Id))
+            {
+                problems.Add($"Weather place ID \"{place.Id}\" must be lowercase letters, digits, and hyphens.");
+            }
+            else if (!placeIds.Add(place.Id))
+            {
+                problems.Add($"Weather place ID \"{place.Id}\" is listed twice.");
+            }
+
+            if (place.Latitude is not (>= -90 and <= 90) || place.Longitude is not (>= -180 and <= 180))
+            {
+                problems.Add($"Weather place \"{place.Id}\" needs a Latitude from -90 to 90 and a Longitude from -180 to 180.");
+            }
+        }
+
+        if (options.Countdown.IsConfigured && !options.HomeAssistant.IsConfigured)
+        {
+            problems.Add($"Dashboard:Countdown:Entity reads {options.Countdown.Entity}, but Dashboard:HomeAssistant:BaseUrl is empty.");
+        }
+
         var metricIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var metric in options.Metrics)
         {
@@ -91,6 +114,13 @@ public sealed partial class DashboardOptionsValidator : IValidateOptions<Dashboa
             }
 
             problems.AddRange(TrmnlByos.Dashboard.Layouts.Validate(layout.ToLayout()));
+            foreach (var slot in layout.Slots.Where(s => string.Equals(s.Card, "weather", StringComparison.OrdinalIgnoreCase)))
+            {
+                if (!string.IsNullOrWhiteSpace(slot.Option) && !placeIds.Contains(slot.Option))
+                {
+                    problems.Add($"Layout \"{layout.Id}\" shows the weather for \"{slot.Option}\", which isn't in Dashboard:Weather:Places.");
+                }
+            }
         }
 
         var known = TrmnlByos.Dashboard.Layouts.BuiltIn.Select(l => l.Id).Concat(options.Layouts.Select(l => l.Id)).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -123,6 +153,7 @@ public sealed partial class DashboardOptionsValidator : IValidateOptions<Dashboa
         return problems;
     }
 
+    /// <summary>The ID rule for metrics and weather places: lowercase letters, digits, and hyphens.</summary>
     [GeneratedRegex("^[a-z0-9][a-z0-9-]{0,39}$")]
     private static partial Regex MetricIdPattern();
 }

@@ -159,6 +159,29 @@ public static class DashboardMath
         return days == 1 ? "yesterday" : $"{days} days ago";
     }
 
+    /// <summary>The days-to-go counts that the countdown card calls out, largest first.</summary>
+    public static readonly IReadOnlyList<int> Milestones = [100, 50, 30, 14, 7, 1];
+
+    /// <summary>
+    /// Where a countdown stands on <paramref name="today"/>: the days to go, the share of the wait
+    /// that has passed (null without a start date), and the next milestone at or below the days to
+    /// go, which is "today" when they are equal.
+    /// </summary>
+    public static CountdownState Countdown(CountdownInfo countdown, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(countdown);
+        var days = countdown.Date.DayNumber - today.DayNumber;
+        double? progress = null;
+        if (countdown.Start is { } start)
+        {
+            var total = countdown.Date.DayNumber - start.DayNumber;
+            progress = total <= 0 ? 1 : Math.Clamp((double)(today.DayNumber - start.DayNumber) / total, 0, 1);
+        }
+
+        int? milestone = days > 0 ? Milestones.FirstOrDefault(m => m <= days) : null;
+        return new CountdownState(days, progress, milestone is 0 ? null : milestone);
+    }
+
     /// <summary>Rough LiPo charge from the voltage TRMNL reports: 3.0 V is empty and 4.1 V is full.</summary>
     public static int BatteryPercent(double volts)
     {

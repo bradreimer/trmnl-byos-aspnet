@@ -47,7 +47,10 @@ release workflow publishes the images `0.2.0` and `latest`.
 
 ## In progress
 
-None.
+- [#25](https://github.com/bradreimer/trmnl-byos-aspnet/issues/25) The `countdown` card counts down to a date in Home Assistant, with the
+  share of the wait and the next milestone. `Dashboard:Weather:Places` adds weather locations,
+  and a `weather` slot's option picks one. Checked as PNGs with live Home Assistant data and with
+  demo data; not on a panel yet.
 
 ## Next
 
