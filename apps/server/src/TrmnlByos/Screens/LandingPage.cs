@@ -8,10 +8,13 @@ using TrmnlByos.Models;
 
 namespace TrmnlByos.Screens;
 
-/// <summary>The HTML page at <c>/</c>: service details, dashboard previews, and the devices seen so far.</summary>
+/// <summary>
+/// The HTML page at <c>/</c>: service details, the planned screen of each mapped device, a preview
+/// of every layout, and the devices seen so far.
+/// </summary>
 internal static class LandingPage
 {
-    public static string Build(IReadOnlyCollection<ScreenInfo> activeScreens, DateTimeOffset startedAtUtc, DateTimeOffset nowUtc, string version, IEnumerable<string> layoutIds)
+    public static string Build(IReadOnlyCollection<ScreenInfo> activeScreens, DateTimeOffset startedAtUtc, DateTimeOffset nowUtc, string version, IReadOnlyCollection<PlannedScreen> plannedScreens, IEnumerable<string> layoutIds)
     {
         var uptime = nowUtc - startedAtUtc;
         var sb = new StringBuilder();
@@ -79,14 +82,14 @@ internal static class LandingPage
         sb.Append(activeScreens.Count.ToString(CultureInfo.InvariantCulture));
         sb.Append("""
     </div>
-              <div class="k">Dashboards</div><div class="v links">
-    """);
-        sb.AppendJoin(" · ", layoutIds.Select(id => $"<a href=\"/dashboards/{WebUtility.UrlEncode(id)}.png\">{WebUtility.HtmlEncode(id)}</a>"));
-        sb.Append("""
-    </div>
             </div>
           </article>
         </section>
+
+    """);
+        AppendPlannedScreens(sb, plannedScreens, activeScreens, nowUtc);
+        AppendLayouts(sb, layoutIds);
+        sb.Append("""
         <section class="card" style="margin-top:14px">
           <h2>Active TRMNL devices</h2>
           <div class="device-list">
@@ -141,6 +144,98 @@ internal static class LandingPage
     """);
 
         return sb.ToString();
+    }
+
+    // Each mapped device's screen, drawn with its own header name, before or after it first polls.
+    private static void AppendPlannedScreens(StringBuilder sb, IReadOnlyCollection<PlannedScreen> plannedScreens, IReadOnlyCollection<ScreenInfo> activeScreens, DateTimeOffset nowUtc)
+    {
+        sb.Append("""
+        <section class="card" style="margin-top:14px">
+          <h2>Planned screens</h2>
+          <div class="device-list">
+
+    """);
+
+        foreach (var planned in plannedScreens)
+        {
+            var seen = activeScreens.FirstOrDefault(s => string.Equals(s.Id, planned.Id, StringComparison.OrdinalIgnoreCase));
+            sb.Append(CultureInfo.InvariantCulture, $"""
+            <article class="card">
+              <h3>{WebUtility.HtmlEncode(planned.Name)}</h3>
+              <div class="meta">
+
+    """);
+            AppendRow(sb, "Device ID", $"<code>{WebUtility.HtmlEncode(planned.Id)}</code>");
+            AppendRow(sb, "Layout", WebUtility.HtmlEncode(planned.Layout));
+            AppendRow(sb, "Last seen (UTC)", WebUtility.HtmlEncode(seen is null
+                ? "not seen yet"
+                : $"{seen.LastSeen.ToString("u", CultureInfo.InvariantCulture)} ({DashboardMath.FormatAgo(seen.LastSeen, nowUtc)})"));
+            sb.Append(CultureInfo.InvariantCulture, $"""
+              </div>
+              <div class="screen">
+                <img loading="lazy" alt="The planned screen for {WebUtility.HtmlEncode(planned.Id)}" src="{PreviewUrl(planned.Layout, planned.Name)}" />
+              </div>
+            </article>
+
+    """);
+        }
+
+        if (plannedScreens.Count == 0)
+        {
+            sb.Append("""
+            <p class="empty">No devices are mapped yet. Set <code>Dashboard__Devices__0__Id</code> and <code>Dashboard__Devices__0__Layout</code> to plan one.</p>
+
+    """);
+        }
+
+        sb.Append("""
+          </div>
+        </section>
+
+    """);
+    }
+
+    // A preview of every layout, built-in and configured.
+    private static void AppendLayouts(StringBuilder sb, IEnumerable<string> layoutIds)
+    {
+        sb.Append("""
+        <section class="card" style="margin-top:14px">
+          <h2>Layouts</h2>
+          <div class="grid">
+
+    """);
+
+        foreach (var id in layoutIds)
+        {
+            var url = PreviewUrl(id, null);
+            sb.Append(CultureInfo.InvariantCulture, $"""
+            <article class="card links">
+              <h3><a href="{url}">{WebUtility.HtmlEncode(id)}</a></h3>
+              <div class="screen">
+                <img loading="lazy" alt="A preview of the {WebUtility.HtmlEncode(id)} layout" src="{url}" />
+              </div>
+            </article>
+
+    """);
+        }
+
+        sb.Append("""
+          </div>
+        </section>
+
+    """);
+    }
+
+    // The preview URL for a layout, HTML-encoded for an attribute. A device name sets the header text.
+    private static string PreviewUrl(string layout, string? deviceName)
+    {
+        var url = $"/dashboards/{Uri.EscapeDataString(layout)}.png";
+        if (deviceName is not null)
+        {
+            url += $"?device={Uri.EscapeDataString(deviceName)}";
+        }
+
+        return WebUtility.HtmlEncode(url);
     }
 
     // One label and value in a device's grid. The value is already HTML-encoded.

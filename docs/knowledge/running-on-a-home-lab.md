@@ -73,10 +73,8 @@ round of calls. A device that isn't listed in the settings shows its ID and the 
    docker logs trmnl_byos | head
    ```
 
-1. Check the previews in a browser:
-
-   - `http://<server>:2300/dashboards/home.png`
-   - `http://<server>:2300/dashboards/homelab.png`
+1. Open `http://<server>:2300/` in a browser. **Planned screens** shows each mapped device's
+   screen, before the device is set up, and **Layouts** shows every layout.
 
 1. Point each TRMNL at `http://<server-ip>:2300` in its Wi-Fi setup portal.
 

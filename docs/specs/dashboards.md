@@ -3,6 +3,7 @@
 Tracking issue: [#8](https://github.com/bradreimer/trmnl-byos-aspnet/issues/8).
 
 The weather source is tracked in [#10](https://github.com/bradreimer/trmnl-byos-aspnet/issues/10).
+Previews of planned screens are tracked in [#16](https://github.com/bradreimer/trmnl-byos-aspnet/issues/16).
 
 ## Purpose
 
@@ -99,12 +100,20 @@ home, my services, and my own numbers, so that I see what matters without openin
 - `GET /dashboards/{layout}.png` draws a layout with the current data. `?device=` sets the header
   name. An unknown layout answers 404.
 - With `Dashboard:Demo` set to `true`, every source is replaced by `DemoData`.
+- The landing page at `/` shows a **Planned screens** section: for each device in
+  `Dashboard:Devices`, its ID, layout, and last-seen time ("not seen yet" before its first poll),
+  and its screen from `/dashboards/{layout}.png?device={name}`. A device can be checked before it
+  is set up. With no devices mapped, the section names the two settings that map one.
+- The landing page also shows a **Layouts** section with a preview of every layout, built-in and
+  configured.
 
 ## Acceptance criteria
 
 - Every card renders, with empty data and with demo data, to an 800 × 480 1-bit PNG, and the same
   input gives the same bytes.
 - A configured layout renders at `/dashboards/{id}.png`.
+- A mapped device that has never polled appears on `/` with its planned screen, and every
+  image URL on `/` answers with an 800 × 480 1-bit PNG.
 - A source that fails leaves its member null while the others fill.
 - Settings with a Home Assistant URL and no token stop the server with a message that names
   `Dashboard__HomeAssistant__Token`.
