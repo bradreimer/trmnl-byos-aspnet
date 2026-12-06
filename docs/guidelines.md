@@ -70,8 +70,8 @@ fields start with `m_`, and private static fields with `s_`. Tests use MSTest.
 **Rule.** One image holds the whole server. Devices poll it over plain HTTP on port 2300.
 
 **Method.** `docker/Dockerfile` builds a self-contained server into a `runtime-deps` image.
-`docker/compose.yml` publishes port 2300 and mounts `/data`. `docker/compose.schnorbit.yml` adds
-the Schnorbit networks.
+`docker/compose.yml` publishes port 2300 and mounts `/data`. `docker/compose.homelab.yml` adds
+the home lab networks.
 
 **Enforced by.** [ADR-002](adr/ADR-002-one-container-devices-on-plain-http.md) and the
 [release spec](specs/release.md).

@@ -1,14 +1,14 @@
-# Running on Schnorbit
+# Running on a home lab
 
-This document shows how to run the server on Schnorbit, the maintainer's home server, so that the
+This document shows how to run the server on a home server, so that the
 TRMNL devices show dashboards drawn from Home Assistant, Open-Meteo, the server's own metrics, and
-the other Schnorbit projects. For the image and every setting, see
+the other home lab projects. For the image and every setting, see
 [Running in Docker](running-in-docker.md).
 
 | Layout | What it shows | Preview |
 | --- | --- | --- |
 | `home` | A tracked number with a 24-hour trend, its weekly bars, the weather and forecast, and home sensors | ![Home layout](images/dashboard-home.png) |
-| `schnorbit` | Health of the Schnorbit services, the named pets from immich-dog-tagger, and this week's Floppy Schnauzer leaders | ![Schnorbit layout](images/dashboard-schnorbit.png) |
+| `homelab` | Health of the home lab services, the named pets from immich-dog-tagger, and this week's Floppy Schnauzer leaders | ![Home lab layout](images/dashboard-homelab.png) |
 
 ## How it works
 
@@ -31,7 +31,7 @@ round of calls. A device that isn't listed in the settings shows its ID and the 
 
 ## Prerequisites
 
-- Docker and Docker Compose 2 on Schnorbit.
+- Docker and Docker Compose 2 on the server.
 - The Traefik `proxy` network and the Immich `immich_default` network. Run `docker network ls` to
   check their names.
 - A Home Assistant long-lived access token, if you use the home card or sample metrics. In Home
@@ -40,7 +40,7 @@ round of calls. A device that isn't listed in the settings shows its ID and the 
 
 ## Deploy
 
-1. Clone this repository on Schnorbit and go to its folder.
+1. Clone this repository on the server and go to its folder.
 
 1. Copy the example settings, and then open the copy.
 
@@ -53,18 +53,17 @@ round of calls. A device that isn't listed in the settings shows its ID and the 
    - `Dashboard__HomeAssistant__Token`: your Home Assistant token. The server won't start without
      it while `Dashboard__HomeAssistant__BaseUrl` is set.
    - `Dashboard__Devices__0__Id` and `Dashboard__Devices__1__Id`: the MAC address of each TRMNL. The
-     landing page at `http://schnorbit:2300` lists every device that has checked in.
+     landing page at `http://<server>:2300` lists every device that has checked in.
    - `Dashboard__Weather__Latitude` and `Dashboard__Weather__Longitude`: your home.
-   - The entity IDs, such as `sensor.indoor_temperature`, so they match your Home Assistant. The
-     Schrody sensors appear as *Indoor Temperature*, *Indoor Humidity*, and *Outdoor Temperature*.
+   - The entity IDs, such as `sensor.indoor_temperature`, so they match your Home Assistant.
 
 1. Start the server.
 
    ```bash
-   docker compose -f docker/compose.yml -f docker/compose.schnorbit.yml --env-file .env up -d
+   docker compose -f docker/compose.yml -f docker/compose.homelab.yml --env-file .env up -d
    ```
 
-   The Schnorbit file runs the published image. To build from the checkout instead, add `--build`
+   The home lab file runs the published image. To build from the checkout instead, add `--build`
    and set `TRMNL_IMAGE=trmnl-byos`.
 
 1. Check that the container is healthy and that `.env` was accepted:
@@ -76,22 +75,22 @@ round of calls. A device that isn't listed in the settings shows its ID and the 
 
 1. Check the previews in a browser:
 
-   - `http://schnorbit:2300/dashboards/home.png`
-   - `http://schnorbit:2300/dashboards/schnorbit.png`
+   - `http://<server>:2300/dashboards/home.png`
+   - `http://<server>:2300/dashboards/homelab.png`
 
-1. Point each TRMNL at `http://<schnorbit-ip>:2300` in its Wi-Fi setup portal.
+1. Point each TRMNL at `http://<server-ip>:2300` in its Wi-Fi setup portal.
 
 > [!NOTE]
 > Devices poll over plain HTTP on port 2300. The ESP32 firmware may not trust the certificate that
-> Traefik serves for `*.schnorbit.home.arpa`, so keep the port published even if you add the
+> Traefik serves for `*.<your-domain>`, so keep the port published even if you add the
 > Traefik route below. See [ADR-002](../adr/ADR-002-one-container-devices-on-plain-http.md).
 
 ## Update
 
 ```bash
-docker compose -f docker/compose.yml -f docker/compose.schnorbit.yml --env-file .env pull
-docker compose -f docker/compose.yml -f docker/compose.schnorbit.yml --env-file .env up -d
-curl -s http://schnorbit:2300/health
+docker compose -f docker/compose.yml -f docker/compose.homelab.yml --env-file .env pull
+docker compose -f docker/compose.yml -f docker/compose.homelab.yml --env-file .env up -d
+curl -s http://<server>:2300/health
 ```
 
 `/health` reports the version that's running.
@@ -114,7 +113,7 @@ and the settings in `trmnl.env`. To move:
 Any number can be charted. Declare it in `.env`, then push readings:
 
 ```bash
-curl -X POST http://schnorbit:2300/api/metrics/ea \
+curl -X POST http://<server>:2300/api/metrics/ea \
   -H "Content-Type: application/json" \
   -d '{"value": 32.7}'
 ```
@@ -124,7 +123,7 @@ From Home Assistant, a REST command does the same:
 ```yaml
 rest_command:
   trmnl_metric:
-    url: "http://<schnorbit-ip>:2300/api/metrics/{{ id }}"
+    url: "http://<server-ip>:2300/api/metrics/{{ id }}"
     method: post
     content_type: "application/json"
     payload: '{"value": {{ value }}}'
@@ -132,14 +131,14 @@ rest_command:
 
 ## Add a Traefik route (optional)
 
-To open the landing page at `https://trmnl.schnorbit.home.arpa`, add a dynamic file such as
-`/tank/apps/traefik/dynamic/traefik-trmnl.yml`:
+To open the landing page at `https://trmnl.<your-domain>`, add a dynamic file such as
+`traefik-trmnl.yml` in Traefik's dynamic configuration folder:
 
 ```yaml
 http:
   routers:
     trmnl:
-      rule: "Host(`trmnl.schnorbit.home.arpa`)"
+      rule: "Host(`trmnl.<your-domain>`)"
       entryPoints:
         - websecure
       service: trmnl
@@ -164,7 +163,7 @@ with a Home Assistant automation. The newest message appears on both layouts for
    ```yaml
    rest_command:
      trmnl_note:
-       url: "http://<schnorbit-ip>:2300/api/dashboard/note"
+       url: "http://<server-ip>:2300/api/dashboard/note"
        method: post
        content_type: "application/json"
        payload: '{"title": "Doorbell", "text": {{ text | tojson }}}'
@@ -176,7 +175,7 @@ with a Home Assistant automation. The newest message appears on both layouts for
 To test it without the doorbell, run:
 
 ```bash
-curl -X POST http://schnorbit:2300/api/dashboard/note \
+curl -X POST http://<server>:2300/api/dashboard/note \
   -H "Content-Type: application/json" \
   -d '{"title":"Doorbell","text":"That scarf is a whole mood."}'
 ```
@@ -196,4 +195,4 @@ curl -X POST http://schnorbit:2300/api/dashboard/note \
 
 Written for the first dashboards on 2026-12-06 and updated for
 [#5](https://github.com/bradreimer/trmnl-byos-aspnet/issues/5) the same day. The network names
-and paths come from the Schnorbit setup; they aren't checked by a test.
+and paths come from the maintainer's setup; they aren't checked by a test.

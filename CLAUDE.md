@@ -7,7 +7,7 @@ Guidance for Claude Code when working in this repository.
 A self-hosted server for TRMNL e-ink displays. It implements the TRMNL BYOS firmware API, and it
 draws its own dashboards: for each device mapped to a layout, every display poll returns a fresh
 800 × 480 1-bit PNG built from the server's own metrics, Open-Meteo, Home Assistant, and the other
-Schnorbit projects. It runs as one Docker container on Schnorbit.
+home lab projects. It runs as one Docker container on a home server.
 
 ```text
 TRMNL ─GET /api/display─▶ FirmwareEndpoints ─▶ DashboardService ─▶ sources (parallel, cached 60 s)

@@ -1,8 +1,8 @@
-# Schnorbit override: runs the published image, joins the Traefik "proxy" network and the Immich
+# Home lab override: runs the published image, joins the Traefik "proxy" network and the Immich
 # network, and reads the dashboard settings and the Home Assistant token from .env. Port 2300
 # stays published, so the TRMNL devices can poll over plain HTTP (ADR-002). From the repository root:
-#   docker compose -f docker/compose.yml -f docker/compose.schnorbit.yml --env-file .env up -d
-# See docs/knowledge/running-on-schnorbit.md.
+#   docker compose -f docker/compose.yml -f docker/compose.homelab.yml --env-file .env up -d
+# See docs/knowledge/running-on-a-home-lab.md.
 services:
   trmnl_byos:
     image: ${TRMNL_IMAGE:-ghcr.io/bradreimer/trmnl-byos-aspnet:latest}

@@ -48,7 +48,7 @@ public class TrmnlDashboardTests
 
     [TestMethod]
     [DataRow("home")]
-    [DataRow("schnorbit")]
+    [DataRow("homelab")]
     public async Task Dashboard_Preview_ReturnsOneBitPng800x480(string layout)
     {
         var response = await m_client.GetAsync($"/dashboards/{layout}.png?device=TEST");

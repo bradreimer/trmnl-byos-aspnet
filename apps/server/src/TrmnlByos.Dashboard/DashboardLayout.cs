@@ -26,8 +26,8 @@ public static class Layouts
         new("home", 490, 284, 300, 186),
     ]);
 
-    /// <summary>Schnorbit at a glance: service health, the pack, and this week's scores.</summary>
-    public static readonly DashboardLayout Schnorbit = new("schnorbit",
+    /// <summary>The home lab at a glance: service health, the pack, and this week's scores.</summary>
+    public static readonly DashboardLayout HomeLab = new("homelab",
     [
         new("services", 10, 44, 370, 426),
         new("pack", 390, 44, 400, 250),
@@ -38,7 +38,7 @@ public static class Layouts
     public static readonly DashboardLayout Setup = new("setup", [new("setup", 10, 44, 780, 426)]);
 
     /// <summary>The built-in layouts.</summary>
-    public static readonly IReadOnlyList<DashboardLayout> BuiltIn = [Home, Schnorbit];
+    public static readonly IReadOnlyList<DashboardLayout> BuiltIn = [Home, HomeLab];
 
     /// <summary>Returns the problems with a layout, or an empty list when it's valid.</summary>
     public static IReadOnlyList<string> Validate(DashboardLayout layout)

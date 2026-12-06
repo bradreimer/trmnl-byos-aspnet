@@ -33,6 +33,6 @@ public sealed class SetupCard : IDashboardCard
         canvas.DrawText("To show a dashboard, add these lines to .env and restart the server:", x, card.Top + 222, SKTextAlign.Left, lineFont, black);
         canvas.DrawText($"Dashboard__Devices__0__Id={deviceId}", x + 16, card.Top + 262, SKTextAlign.Left, labelFont, black);
         canvas.DrawText("Dashboard__Devices__0__Layout=home", x + 16, card.Top + 292, SKTextAlign.Left, labelFont, black);
-        Chrome.Hint(canvas, "Use the next free number in place of 0. Layouts: home, schnorbit, or your own.", x, card.Top + 340, card.Width - 48);
+        Chrome.Hint(canvas, "Use the next free number in place of 0. Layouts: home, homelab, or your own.", x, card.Top + 340, card.Width - 48);
     }
 }

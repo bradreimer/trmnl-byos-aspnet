@@ -6,9 +6,9 @@ your devices need no cloud, and it draws its own dashboards: each time a device 
 server draws a fresh 800 × 480 black-and-white image from your numbers, the weather, your home,
 and your other services.
 
-| `home` | `schnorbit` |
+| `home` | `homelab` |
 | --- | --- |
-| ![The home layout: a tracked number with its trend, weekly bars, the weather, and home sensors](docs/knowledge/images/dashboard-home.png) | ![The schnorbit layout: service health, named pets, and game scores](docs/knowledge/images/dashboard-schnorbit.png) |
+| ![The home layout: a tracked number with its trend, weekly bars, the weather, and home sensors](docs/knowledge/images/dashboard-home.png) | ![The homelab layout: service health, named pets, and game scores](docs/knowledge/images/dashboard-homelab.png) |
 
 ## Features
 
@@ -58,7 +58,7 @@ To try the dashboards first, add `-e Dashboard__Demo=true` and open
 
 
 Every setting is listed in [Running in Docker](docs/knowledge/running-in-docker.md). To run it
-beside Home Assistant and Immich, see [Running on Schnorbit](docs/knowledge/running-on-schnorbit.md).
+beside Home Assistant and Immich, see [Running on a home lab](docs/knowledge/running-on-a-home-lab.md).
 
 ## Documentation
 

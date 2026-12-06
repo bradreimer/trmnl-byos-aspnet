@@ -77,9 +77,9 @@ The previews in [images](images/) are drawn from `DemoData` for 2026-12-06 at 18
 `America/Vancouver`. To see a layout with live data, open `/dashboards/home.png` on a running
 server. To see sample data, set `Dashboard__Demo=true`.
 
-| `home` | `schnorbit` |
+| `home` | `homelab` |
 | --- | --- |
-| ![Home layout](images/dashboard-home.png) | ![Schnorbit layout](images/dashboard-schnorbit.png) |
+| ![Home layout](images/dashboard-home.png) | ![Home lab layout](images/dashboard-homelab.png) |
 
 ## Source
 
