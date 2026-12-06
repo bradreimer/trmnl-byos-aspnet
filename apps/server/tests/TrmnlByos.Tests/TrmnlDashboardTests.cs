@@ -92,7 +92,7 @@ public class TrmnlDashboardTests
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/display");
         request.Headers.Add("ID", UploadDeviceId);
-        request.Headers.Add("REFRESH_RATE", "123");
+        request.Headers.Add("Refresh-Rate", "123");
 
         var response = await m_client.SendAsync(request);
 

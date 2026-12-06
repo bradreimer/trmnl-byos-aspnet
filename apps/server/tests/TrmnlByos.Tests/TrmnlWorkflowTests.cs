@@ -42,6 +42,7 @@ public class TrmnlWorkflowTests
         Assert.AreEqual(200, (int)response.StatusCode);
         var result = await response.Content.ReadFromJsonAsync<SetupResponse>();
         Assert.IsNotNull(result);
+        Assert.AreEqual(200, result.status);
         Assert.AreEqual(s_TestDeviceId, result.api_key);
         Assert.IsFalse(string.IsNullOrEmpty(result.friendly_id));
         Assert.IsFalse(string.IsNullOrEmpty(result.image_url));
@@ -53,7 +54,7 @@ public class TrmnlWorkflowTests
     {
         // Arrange
         m_client.DefaultRequestHeaders.Add("ID", s_TestDeviceId);
-        m_client.DefaultRequestHeaders.Add("REFRESH_RATE", "100");
+        m_client.DefaultRequestHeaders.Add("Refresh-Rate", "100");
 
         // Act
         var response = await m_client.GetAsync("/api/display");
@@ -62,6 +63,7 @@ public class TrmnlWorkflowTests
         Assert.AreEqual(200, (int)response.StatusCode);
         var result = await response.Content.ReadFromJsonAsync<DisplayResponse>();
         Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.status);
         Assert.IsFalse(string.IsNullOrEmpty(result.filename));
         Assert.IsTrue(result.image_url.Contains(s_TestDeviceId.ToLowerInvariant()));
         Assert.IsTrue(result.firmware_url.StartsWith("http"));
@@ -99,40 +101,6 @@ public class TrmnlWorkflowTests
 
         // Act
         var response = await m_client.PostAsJsonAsync("/api/log", logRequest);
-
-        // Assert
-        Assert.AreEqual(204, (int)response.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Workflow_DeviceLogsData_AliasEndpoint_Returns204()
-    {
-        // Arrange
-        m_client.DefaultRequestHeaders.Add("ID", s_TestDeviceId);
-        var logRequest = new LogRequest(new[]
-        {
-            new LogEntry(
-                id: 2,
-                message: "Test log alias endpoint",
-                wifi_status: "connected",
-                created_at: DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                sleep_duration: 30,
-                refresh_rate: 100,
-                free_heap_size: 165000,
-                max_alloc_size: 180000,
-                source_path: "src/main.cpp",
-                wake_reason: "timer",
-                firmware_version: "1.5.2",
-                retry: 1,
-                battery_voltage: 3.8f,
-                source_line: 100,
-                special_function: "none",
-                wifi_signal: -65
-            )
-        });
-
-        // Act
-        var response = await m_client.PostAsJsonAsync("/api/logs", logRequest);
 
         // Assert
         Assert.AreEqual(204, (int)response.StatusCode);
@@ -448,9 +416,9 @@ public class TrmnlWorkflowTests
     {
         // Arrange
         m_client.DefaultRequestHeaders.Add("ID", s_TestDeviceId);
-        m_client.DefaultRequestHeaders.Add("MODEL", "TRMNL-EINK");
-        m_client.DefaultRequestHeaders.Add("FIRMWARE", "1.5.2");
-        m_client.DefaultRequestHeaders.Add("REFRESH_RATE", "150");
+        m_client.DefaultRequestHeaders.Add("Model", "TRMNL-EINK");
+        m_client.DefaultRequestHeaders.Add("FW-Version", "1.5.2");
+        m_client.DefaultRequestHeaders.Add("Refresh-Rate", "150");
         await m_client.GetAsync("/api/setup");
 
         var imageContent = CreateTestImage();

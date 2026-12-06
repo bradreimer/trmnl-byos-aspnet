@@ -18,14 +18,13 @@ internal static class FirmwareEndpoints
     {
         app.MapGet("/api/setup", Setup);
         app.MapPost("/api/log", Log);
-        app.MapPost("/api/logs", Log); // Compatibility alias.
         app.MapGet("/api/display", DisplayAsync);
         app.MapPost("/api/screens/{id}/image", UploadAsync);
         app.MapGet("/screens/{id}.jpg", (string id, ScreenStore store) => ServeImage(store, id, ".jpg", "image/jpeg"));
         app.MapGet("/screens/{id}.png", (string id, ScreenStore store) => ServeImage(store, id, ".png", "image/png"));
     }
 
-    // GET /api/setup. Headers: ID, and optionally MODEL, FIRMWARE, REFRESH_RATE.
+    // GET /api/setup. The firmware treats any status but 200 as a failed setup.
     private static IResult Setup(HttpRequest request, ScreenStore store, TimeProvider time, ILogger<ScreenStore> logger)
     {
         var deviceId = FirmwareHeaders.DeviceId(request);
@@ -33,8 +32,8 @@ internal static class FirmwareEndpoints
         var state = (
             Now: time.GetUtcNow(),
             DeviceId: deviceId,
-            Model: FirmwareHeaders.Read(request, "MODEL"),
-            Firmware: FirmwareHeaders.Read(request, "FIRMWARE"),
+            Model: FirmwareHeaders.Model(request),
+            Firmware: FirmwareHeaders.FirmwareVersion(request),
             RefreshRate: FirmwareHeaders.RefreshRate(request));
 
         var screen = store.Screens.AddOrUpdate(
@@ -53,13 +52,14 @@ internal static class FirmwareEndpoints
         logger.LogInformation("Device setup: {DeviceId}", deviceId);
 
         return Results.Ok(new SetupResponse(
+            status: 200,
             api_key: deviceId,
             friendly_id: screenId.ToUpperInvariant(),
             image_url: screen.ImagePath ?? $"/screens/{screenId}.jpg",
             message: "Welcome to TRMNL BYOS"));
     }
 
-    // POST /api/log and /api/logs.
+    // POST /api/log.
     private static IResult Log(LogRequest logRequest, ILogger<ScreenStore> logger)
     {
         foreach (var entry in logRequest.logs)
@@ -89,8 +89,8 @@ internal static class FirmwareEndpoints
         var state = (
             Now: time.GetUtcNow(),
             DeviceId: deviceId,
-            Model: FirmwareHeaders.Read(request, "MODEL"),
-            Firmware: FirmwareHeaders.Read(request, "FIRMWARE"),
+            Model: FirmwareHeaders.Model(request),
+            Firmware: FirmwareHeaders.FirmwareVersion(request),
             RefreshRate: refreshRate,
             Battery: FirmwareHeaders.BatteryVoltage(request),
             Rssi: FirmwareHeaders.Rssi(request),
@@ -137,6 +137,7 @@ internal static class FirmwareEndpoints
         logger.LogInformation("Display poll: {DeviceId} | Image: {Filename} | Refresh: {RefreshRate}s", deviceId, filename, refreshRate);
 
         return Results.Ok(new DisplayResponse(
+            status: 0, // Success. The firmware treats 202 as "not registered yet" and 500 as "reset".
             filename: filename,
             firmware_url: UriHelper.BuildAbsolute(request.Scheme, request.Host, request.PathBase, "/firmware/latest.bin"),
             firmware_version: "1.0.0",

@@ -3,6 +3,7 @@
 namespace TrmnlByos.Models;
 
 public sealed record DisplayResponse(
+    int status,
     string filename,
     string firmware_url,
     string firmware_version,

@@ -4,7 +4,10 @@ using System.Globalization;
 
 namespace TrmnlByos.Firmware;
 
-/// <summary>Reads the headers the TRMNL firmware sends. See docs/specs/firmware-api.md.</summary>
+/// <summary>
+/// Reads the headers the TRMNL firmware sends, by the names firmware 1.5 to 1.8.20 use. See
+/// docs/specs/firmware-api.md.
+/// </summary>
 internal static class FirmwareHeaders
 {
     /// <summary>The refresh rate, in seconds, when the device doesn't send one.</summary>
@@ -19,13 +22,16 @@ internal static class FirmwareHeaders
     }
 
     public static int RefreshRate(HttpRequest request) =>
-        int.TryParse(Read(request, "REFRESH_RATE"), out var parsed) && parsed > 0 ? parsed : DefaultRefreshRate;
+        int.TryParse(Read(request, "Refresh-Rate"), out var parsed) && parsed > 0 ? parsed : DefaultRefreshRate;
 
     public static double? BatteryVoltage(HttpRequest request)
     {
-        var text = Read(request, "Battery-Voltage") ?? Read(request, "BATTERY_VOLTAGE");
-        return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var volts) && volts > 0 ? volts : null;
+        return double.TryParse(Read(request, "Battery-Voltage"), NumberStyles.Float, CultureInfo.InvariantCulture, out var volts) && volts > 0 ? volts : null;
     }
+
+    public static string? Model(HttpRequest request) => Read(request, "Model");
+
+    public static string? FirmwareVersion(HttpRequest request) => Read(request, "FW-Version");
 
     public static int? Rssi(HttpRequest request) =>
         int.TryParse(Read(request, "RSSI"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var rssi) ? rssi : null;
