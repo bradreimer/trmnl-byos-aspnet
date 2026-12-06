@@ -46,7 +46,7 @@ To try the dashboards first, add `-e Dashboard__Demo=true` and open
 - Push a reading to a metric:
 
   ```bash
-  curl -X POST http://<server>:2300/api/metrics/ea -H "Content-Type: application/json" -d '{"value": 32.7}'
+  curl -X POST http://<server>:2300/api/metrics/commute -H "Content-Type: application/json" -d '{"value": 32.7}'
   ```
 
 - Show a short note, such as a doorbell compliment, for 12 hours:
