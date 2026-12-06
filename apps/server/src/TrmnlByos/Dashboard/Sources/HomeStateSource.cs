@@ -39,10 +39,7 @@ public sealed class HomeStateSource(HomeAssistantClient homeAssistant, ILogger<H
         if (!string.IsNullOrWhiteSpace(ha.ActivityEntity))
         {
             var state = await homeAssistant.GetStateAsync(ha, ha.ActivityEntity, cancellationToken).ConfigureAwait(false);
-            if (DateTimeOffset.TryParse(state.GetProperty("last_changed").GetString(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var changed))
-            {
-                activity = new ActivityInfo(ha.ActivityLabel, changed);
-            }
+            activity = new ActivityInfo(ha.ActivityLabel, HomeAssistantClient.ActivityTime(state));
         }
 
         var home = new HomeState(readings, activity);

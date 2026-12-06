@@ -120,7 +120,7 @@ Other dashboard settings, such as `Dashboard__CacheSeconds` and
 | `Dashboard__HomeAssistant__Sensors__2__Entity` | `sensor.outdoor_temperature` | |
 | `Dashboard__HomeAssistant__Sensors__2__Label` | `Outdoor` | |
 | `Dashboard__HomeAssistant__Sensors__2__Icon` | `thermometer` | |
-| `Dashboard__HomeAssistant__ActivityEntity` | `binary_sensor.front_door` | Its last change shows as "58 min ago". |
+| `Dashboard__HomeAssistant__ActivityEntity` | `binary_sensor.front_door` | Shows as "58 min ago": the time in the state of a `device_class: timestamp` sensor (such as Ring's `sensor.front_door_last_activity`), otherwise the entity's last change. A timestamp sensor that is `unknown` shows a dash. |
 | `Dashboard__HomeAssistant__ActivityLabel` | `Front door` | |
 
 ### Other projects

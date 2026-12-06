@@ -74,8 +74,8 @@ public sealed record HomeState(IReadOnlyList<SensorReading> Sensors, ActivityInf
 /// <summary>One sensor row, already formatted.</summary>
 public sealed record SensorReading(string Label, string Value, string Icon);
 
-/// <summary>When something last changed, such as the front door.</summary>
-public sealed record ActivityInfo(string Label, DateTimeOffset LastChanged);
+/// <summary>When something last happened, such as the front door opening. A null time draws a dash.</summary>
+public sealed record ActivityInfo(string Label, DateTimeOffset? At);
 
 /// <summary>A short message pushed to the dashboard, such as a doorbell compliment.</summary>
 public sealed record VisitorNote(string Text, string? Title, DateTimeOffset ReceivedAt);
