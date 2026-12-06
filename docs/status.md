@@ -2,9 +2,10 @@
 
 ## Current milestone
 
-Version 0.2, **Owned dashboards**: see the [roadmap](roadmap.md). All seven work items are
-implemented on the branch `claude/eloquent-allen-95hrt8`, and none is released yet. The first tag
-will be `v0.2.0`, after the branch merges and CI passes on `main`.
+Version 0.2, **Owned dashboards**: see the [roadmap](roadmap.md). It is released as `v0.2.0`,
+tagged on 2026-12-06 on commit `f3c8543`, with every roadmap work item plus [#13](https://github.com/bradreimer/trmnl-byos-aspnet/issues/13), [#14](https://github.com/bradreimer/trmnl-byos-aspnet/issues/14), and
+[#16](https://github.com/bradreimer/trmnl-byos-aspnet/issues/16). The
+release workflow publishes the images `0.2.0` and `latest`.
 
 **Not checked on a real device yet:** the dashboards were checked as PNGs, at
 `/dashboards/home.png` and `/dashboards/homelab.png`, not on a TRMNL panel.
@@ -52,7 +53,8 @@ None.
 
 These need the maintainer:
 
-- Review and merge the branch, then tag `v0.2.0`.
+- Check that the release workflow for `v0.2.0` passed, and that `/health` on the home server
+  reports `0.2.0` after the pull and restart.
 - On the home server, move from `trmnl.env` to `.env`, as
   [Running on a home lab](knowledge/running-on-a-home-lab.md#move-from-the-2025-setup) describes,
   and check both devices.
