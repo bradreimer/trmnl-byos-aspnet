@@ -140,7 +140,7 @@ and the settings in `trmnl.env`. To move:
 Any number can be charted. Declare it in `.env`, then push readings:
 
 ```bash
-curl -X POST http://<server>:2300/api/metrics/ea \
+curl -X POST http://<server>:2300/api/metrics/commute \
   -H "Content-Type: application/json" \
   -d '{"value": 32.7}'
 ```

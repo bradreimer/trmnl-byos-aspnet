@@ -6,7 +6,7 @@ namespace TrmnlByos.Dashboard;
 public static class DemoData
 {
     /// <summary>The ID of the sample metric.</summary>
-    public const string MetricId = "ea";
+    public const string MetricId = "commute";
 
     /// <summary>Builds the sample data, with dates relative to <paramref name="now"/>.</summary>
     public static DashboardData Create(DateTimeOffset now, TimeZoneInfo zone)
@@ -22,7 +22,7 @@ public static class DemoData
 
         var metric = new MetricSeries(
             Id: MetricId,
-            Label: "EA",
+            Label: "Commute",
             Current: 32.7,
             IsDuration: true,
             Unit: "min",

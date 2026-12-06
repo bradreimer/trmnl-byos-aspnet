@@ -15,7 +15,7 @@ state in a file on a volume.
 ## Decision
 
 - `MetricStore` appends each reading to `/data/metrics.jsonl` as one line of JSON:
-  `{"m":"ea","t":"2026-12-06T18:00:00+00:00","v":32.7}`. It reads the file at startup and keeps the
+  `{"m":"commute","t":"2026-12-06T18:00:00+00:00","v":32.7}`. It reads the file at startup and keeps the
   readings in memory, behind a lock.
 - At startup, readings older than 400 days and corrupt lines are dropped, and the file is
   rewritten through a temporary file.

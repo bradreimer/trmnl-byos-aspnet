@@ -45,7 +45,7 @@ public class DashboardSourcesTests
     {
         var handler = new RouteHandler(new Dictionary<string, (HttpStatusCode, string)>
         {
-            ["GET ha/api/states/sensor.ea_time"] = (HttpStatusCode.OK, """{"state":"32.7","attributes":{"unit_of_measurement":"min"},"last_changed":"2026-12-06T18:00:00Z"}"""),
+            ["GET ha/api/states/sensor.commute_time"] = (HttpStatusCode.OK, """{"state":"32.7","attributes":{"unit_of_measurement":"min"},"last_changed":"2026-12-06T18:00:00Z"}"""),
             ["GET ha/api/states/sensor.indoor_temperature"] = (HttpStatusCode.OK, """{"state":"21.44","attributes":{"unit_of_measurement":"°C"},"last_changed":"2026-12-06T18:00:00Z"}"""),
             ["GET ha/api/states/sensor.indoor_humidity"] = (HttpStatusCode.OK, """{"state":"41","attributes":{"unit_of_measurement":"%"},"last_changed":"2026-12-06T18:00:00Z"}"""),
             ["GET ha/api/states/binary_sensor.front_door"] = (HttpStatusCode.OK, """{"state":"off","attributes":{},"last_changed":"2026-12-06T17:32:00Z"}"""),
@@ -60,7 +60,7 @@ public class DashboardSourcesTests
         var options = new DashboardOptions
         {
             TimeZone = "UTC",
-            Metrics = [new MetricOptions { Id = "ea", Label = "EA", Unit = "min", Entity = "sensor.ea_time", Bucket = "week", Buckets = 3, Aggregate = "max" }],
+            Metrics = [new MetricOptions { Id = "commute", Label = "Commute", Unit = "min", Entity = "sensor.commute_time", Bucket = "week", Buckets = 3, Aggregate = "max" }],
             Weather = new WeatherOptions { Latitude = 49.28, Longitude = -123.12, Name = "Home", BaseUrl = new Uri("http://test/") },
             HomeAssistant = new HomeAssistantOptions
             {
@@ -83,20 +83,20 @@ public class DashboardSourcesTests
         };
 
         var store = NewStore();
-        store.Append("ea", s_now.AddDays(-8), 10); // Last week (Monday, November 23 to Sunday, November 29).
-        store.Append("ea", s_now.AddDays(-2), 25);
+        store.Append("commute", s_now.AddDays(-8), 10); // Last week (Monday, November 23 to Sunday, November 29).
+        store.Append("commute", s_now.AddDays(-2), 25);
         var service = NewService(handler, options, store);
 
         var data = await service.GetDataAsync(CancellationToken.None);
 
-        var ea = data.Metrics["ea"];
-        Assert.AreEqual(32.7, ea.Current!.Value, 0.001, "the sampled value is the newest");
-        Assert.IsTrue(ea.IsDuration);
-        Assert.AreEqual(3, ea.Buckets.Count);
-        Assert.IsTrue(double.IsNaN(ea.Buckets[0].Value), "no readings two weeks back");
-        Assert.AreEqual(10, ea.Buckets[1].Value);
-        Assert.AreEqual(32.7, ea.Buckets[2].Value, 0.001);
-        Assert.AreEqual(3, store.Read("ea", DateTimeOffset.MinValue).Count, "the sample was saved");
+        var commute = data.Metrics["commute"];
+        Assert.AreEqual(32.7, commute.Current!.Value, 0.001, "the sampled value is the newest");
+        Assert.IsTrue(commute.IsDuration);
+        Assert.AreEqual(3, commute.Buckets.Count);
+        Assert.IsTrue(double.IsNaN(commute.Buckets[0].Value), "no readings two weeks back");
+        Assert.AreEqual(10, commute.Buckets[1].Value);
+        Assert.AreEqual(32.7, commute.Buckets[2].Value, 0.001);
+        Assert.AreEqual(3, store.Read("commute", DateTimeOffset.MinValue).Count, "the sample was saved");
 
         Assert.IsNotNull(data.Weather);
         Assert.AreEqual("cloudy", data.Weather.Condition);

@@ -45,7 +45,7 @@ public class DashboardOptionsValidatorTests
         {
             Metrics =
             [
-                new MetricOptions { Id = "EA Time", Aggregate = "median", Bucket = "month", Buckets = 0 },
+                new MetricOptions { Id = "Commute Time", Aggregate = "median", Bucket = "month", Buckets = 0 },
                 new MetricOptions { Id = "steps", Entity = "sensor.steps" },
             ],
         };

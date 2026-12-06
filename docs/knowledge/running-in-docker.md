@@ -88,10 +88,10 @@ Other dashboard settings, such as `Dashboard__CacheSeconds` and
 
 | Variable | Example | Description |
 | --- | --- | --- |
-| `Dashboard__Metrics__0__Id` | `ea` | ID used by cards and by `POST /api/metrics/ea`. |
-| `Dashboard__Metrics__0__Label` | `EA` | Shown on the cards. |
+| `Dashboard__Metrics__0__Id` | `commute` | ID used by cards and by `POST /api/metrics/commute`. |
+| `Dashboard__Metrics__0__Label` | `Commute` | Shown on the cards. |
 | `Dashboard__Metrics__0__Unit` | `min` | `s`, `min`, or `h` draws a duration. Anything else draws a number. |
-| `Dashboard__Metrics__0__Entity` | `sensor.ea_time` | Optional Home Assistant entity to sample. |
+| `Dashboard__Metrics__0__Entity` | `sensor.commute_time` | Optional Home Assistant entity to sample. |
 | `Dashboard__Metrics__0__Bucket` | `week` | `week` or `day`. |
 | `Dashboard__Metrics__0__Buckets` | `8` | Number of bars, 1 to 60. |
 | `Dashboard__Metrics__0__Aggregate` | `mean` | `max`, `mean`, `last`, or `sum`. |

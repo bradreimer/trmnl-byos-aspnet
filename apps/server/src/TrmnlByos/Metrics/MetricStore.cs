@@ -7,7 +7,7 @@ namespace TrmnlByos.Metrics;
 
 /// <summary>
 /// Metric readings, kept in memory and appended to one JSON Lines file on the data volume, such as
-/// <c>{"m":"ea","t":"2026-12-06T18:00:00+00:00","v":32.7}</c>. At startup the file is read,
+/// <c>{"m":"commute","t":"2026-12-06T18:00:00+00:00","v":32.7}</c>. At startup the file is read,
 /// corrupt lines are skipped, and readings older than <see cref="RetentionDays"/> are dropped by
 /// rewriting the file. See ADR-007 and docs/specs/metric-history.md.
 /// </summary>
