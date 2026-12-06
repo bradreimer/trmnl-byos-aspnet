@@ -12,8 +12,10 @@ only showed images that something else uploaded.
 
 ## Decision
 
-- For a device mapped in `Dashboard:Devices`, `/api/display` draws its layout, encodes it as a 1-bit
-  grayscale PNG, and stores it like an upload, named by its SHA-256 hash.
+- `/api/display` draws the device's layout, encodes it as a 1-bit grayscale PNG, and names it by
+  its SHA-256 hash. A device that isn't mapped draws the setup layout. Since
+  [#14](https://github.com/bradreimer/trmnl-byos-aspnet/issues/14), the server takes no uploads:
+  every screen is drawn here.
 - Gray areas are dithered with a 4 × 4 Bayer matrix. Text is drawn without anti-aliasing, so it
   stays sharp after the image is reduced to 1 bit.
 - The device sleeps for `Dashboard:RefreshSeconds` (300 by default) between polls.

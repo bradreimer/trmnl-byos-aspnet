@@ -56,7 +56,7 @@ None.
 | --- | --- |
 | [project-organization.md](project-organization.md) | Where every file belongs, and the tests that enforce it |
 | [quality-gates.md](quality-gates.md) | The checks every check-in must pass, and how they're run |
-| [firmware-api.md](firmware-api.md) | The endpoints the TRMNL firmware calls, and the upload endpoints |
+| [firmware-api.md](firmware-api.md) | The endpoints the TRMNL firmware calls, and the images it fetches |
 | [dashboards.md](dashboards.md) | Devices, layouts, cards, sources, notes, and previews |
 | [metric-history.md](metric-history.md) | Declared metrics, pushed and sampled readings, and weekly bars |
 | [release.md](release.md) | Image tags, the publish and release workflows, and the version |

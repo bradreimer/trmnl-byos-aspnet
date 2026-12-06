@@ -27,14 +27,14 @@ box and never calls a reporter. A layout is the page plan: which column goes in 
    ├─ FloppySchnauzerSource▶│  per source) │           │   for each slot: card.Draw
    └─ ServiceChecksSource ─▶└──────────────┘           │   MonochromePng.Encode
                                                        │        │
- ScreenStore.StoreImageAsync ◀─────────── 1-bit PNG ───┼────────┘
-   /data/<sha256>.png
+ ScreenStore.AddImage ◀────────────────── 1-bit PNG ───┼────────┘
+   in memory: /screens/<hash>.png
 ```
 
 ## Step by step
 
 1. `FirmwareEndpoints.DisplayAsync` reads the device's headers and asks
-   `DashboardService.ResolveDevice` for its layout. A device without one keeps the upload flow.
+   `DashboardService.ResolveDevice` for its layout. A device without one gets `Layouts.Setup`.
 1. `DashboardService.GetDataAsync` returns cached data younger than `Dashboard:CacheSeconds`, or
    runs every source whose `IsEnabled` is true. Each source returns a function, such as
    `data => data with { Weather = info }`. The functions are applied in registration order, so
@@ -45,8 +45,9 @@ box and never calls a reporter. A layout is the page plan: which column goes in 
 1. `MonochromePng.Encode` turns each pixel into black or white. Gray is compared with a 4 × 4
    Bayer matrix, so 50% gray becomes a checkerboard. It writes a grayscale PNG with a bit depth of
    1, compressed with zlib.
-1. `ScreenStore.StoreImageAsync` saves the bytes as `/data/<sha256>.png`. The same screen gives
-   the same bytes and the same name, so the device doesn't redraw.
+1. `ScreenStore.AddImage` keeps the bytes in memory under the first 16 hex digits of their
+   SHA-256 hash. The same screen gives the same bytes and the same name, so the device doesn't
+   redraw.
 
 ## Drawing for e-ink
 

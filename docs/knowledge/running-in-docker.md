@@ -42,10 +42,10 @@ describes how tags move.
 
 | File | What it holds |
 | --- | --- |
-| `<sha256>.png`, `<sha256>.jpg` | Uploaded and rendered images. Each device keeps its last 10. |
 | `metrics.jsonl` | Metric readings, kept for 400 days. See the [metric history spec](../specs/metric-history.md). |
 
-Without a volume on `/data`, both are lost when the container is replaced.
+Without a volume on `/data`, the history is lost when the container is replaced. Drawn images
+are kept in memory, not in `/data`; each poll draws a new one.
 
 ## Health check
 
@@ -141,13 +141,6 @@ Other dashboard settings, such as `Dashboard__CacheSeconds` and
 | `Dashboard__Services__4__Url` | `http://floppy-schnauzer:8080/api/health` | |
 | `Dashboard__Services__5__Name` | `Doorbell compliments` | |
 | `Dashboard__Services__5__Url` | `http://doorbell-compliment:8080/docs` | |
-
-### Uploads
-
-| Variable | Example | Description |
-| --- | --- | --- |
-| `Uploads__MaxImageBytes` | `10485760` | Largest upload accepted, in bytes. |
-| `Uploads__MaxImagesPerDevice` | `10` | Images each device keeps. |
 
 ## Source
 

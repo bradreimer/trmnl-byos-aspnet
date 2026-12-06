@@ -36,7 +36,7 @@ Make small, focused commits with one logical change each:
 
 ```text
 feat(dashboard): add a clock card
-fix(firmware): keep the upload flow for unmapped devices
+fix(firmware): send the status field that setup needs
 ```
 
 Reference the work item in the commit body, for example `Closes #123`.

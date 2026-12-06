@@ -11,16 +11,6 @@ namespace TrmnlByos.Screens;
 /// <summary>The HTML page at <c>/</c>: service details, dashboard previews, and the devices seen so far.</summary>
 internal static class LandingPage
 {
-    private static string FormatTimestampWithRelative(DateTimeOffset value, DateTimeOffset nowUtc)
-    {
-        if (value == DateTimeOffset.MinValue)
-        {
-            return "never";
-        }
-
-        return $"{value.ToString("u", CultureInfo.InvariantCulture)} ({DashboardMath.FormatAgo(value, nowUtc)})";
-    }
-
     public static string Build(IReadOnlyCollection<ScreenInfo> activeScreens, DateTimeOffset startedAtUtc, DateTimeOffset nowUtc, string version, IEnumerable<string> layoutIds)
     {
         var uptime = nowUtc - startedAtUtc;
@@ -108,69 +98,23 @@ internal static class LandingPage
             <article class="card">
               <h3>
     """);
-            sb.Append(WebUtility.HtmlEncode(screen.Name));
-            sb.Append("""
-    </h3>
-              <div class="meta">
-                <div class="k">Device ID</div><div class="v"><code>
-    """);
-            sb.Append(WebUtility.HtmlEncode(screen.DeviceId));
-            sb.Append("""
-    </code></div>
-                <div class="k">Screen ID</div><div class="v"><code>
-    """);
-            sb.Append(WebUtility.HtmlEncode(screen.Id));
-            sb.Append("""
-    </code></div>
-                <div class="k">Model</div><div class="v">
-    """);
-            sb.Append(WebUtility.HtmlEncode(screen.Model ?? "unknown"));
-            sb.Append("""
-    </div>
-                <div class="k">Firmware</div><div class="v">
-    """);
-            sb.Append(WebUtility.HtmlEncode(screen.Firmware ?? "unknown"));
-            sb.Append("""
-    </div>
-                <div class="k">Refresh rate</div><div class="v">
-    """);
-            sb.Append(WebUtility.HtmlEncode(screen.RefreshRate is > 0 ? $"{screen.RefreshRate} s" : "unknown"));
-            sb.Append("""
-    </div>
-                <div class="k">Shows</div><div class="v">
-    """);
-            sb.Append(WebUtility.HtmlEncode(screen.Layout is null ? "uploaded images" : $"{screen.Layout} dashboard"));
-            sb.Append("""
-    </div>
-                <div class="k">Battery</div><div class="v">
-    """);
-            sb.Append(WebUtility.HtmlEncode(screen.BatteryVoltage is { } volts
+            sb.Append(WebUtility.HtmlEncode(screen.Name ?? screen.Id));
+            sb.Append("</h3>\n              <div class=\"meta\">\n");
+            AppendRow(sb, "Device ID", $"<code>{WebUtility.HtmlEncode(screen.Id)}</code>");
+            AppendRow(sb, "Model", WebUtility.HtmlEncode(screen.Model ?? "unknown"));
+            AppendRow(sb, "Firmware", WebUtility.HtmlEncode(screen.Firmware ?? "unknown"));
+            AppendRow(sb, "Shows", WebUtility.HtmlEncode(screen.Layout is null or "setup" ? "the setup screen" : $"the {screen.Layout} dashboard"));
+            AppendRow(sb, "Battery", WebUtility.HtmlEncode(screen.BatteryVoltage is { } volts
                 ? $"{volts:0.00} V ({DashboardMath.BatteryPercent(volts)}%)" + (screen.WifiRssi is { } rssi ? $" · Wi-Fi {rssi} dBm" : "")
                 : "unknown"));
-            sb.Append("""
-    </div>
-                <div class="k">Last seen (UTC)</div><div class="v">
-    """);
-            sb.Append(WebUtility.HtmlEncode(screen.LastSeen.ToString("u", CultureInfo.InvariantCulture)));
-            sb.Append("</div>\n            <div class=\"k\">Last screen fetched (UTC)</div><div class=\"v\">\n");
-            sb.Append(WebUtility.HtmlEncode(FormatTimestampWithRelative(screen.LastScreenFetched, nowUtc)));
-            sb.Append("\n</div>\n            <div class=\"k\">Last screen updated (UTC)</div><div class=\"v\">\n");
-            sb.Append(WebUtility.HtmlEncode(FormatTimestampWithRelative(screen.LastUpdated, nowUtc)));
-            sb.Append("""
-    </div>
-                <div class="k">Latest screen path</div><div class="v">
-    """);
-            sb.Append(WebUtility.HtmlEncode(screen.ImagePath ?? "not uploaded yet"));
-            sb.Append("""
-    </div>
-              </div>
-    """);
+            AppendRow(sb, "Last seen (UTC)", WebUtility.HtmlEncode($"{screen.LastSeen.ToString("u", CultureInfo.InvariantCulture)} ({DashboardMath.FormatAgo(screen.LastSeen, nowUtc)})"));
+            sb.Append("              </div>\n");
 
-            if (!string.IsNullOrWhiteSpace(screen.ImagePath))
+            if (screen.ImagePath is { } imagePath)
             {
                 sb.Append(CultureInfo.InvariantCulture, $"""
               <div class="screen">
-                <img loading="lazy" alt="Latest screen for {WebUtility.HtmlEncode(screen.DeviceId)}" src="{WebUtility.HtmlEncode(screen.ImagePath)}" />
+                <img loading="lazy" alt="The latest screen drawn for {WebUtility.HtmlEncode(screen.Id)}" src="{WebUtility.HtmlEncode(imagePath)}" />
               </div>
 
     """);
@@ -199,4 +143,7 @@ internal static class LandingPage
         return sb.ToString();
     }
 
+    // One label and value in a device's grid. The value is already HTML-encoded.
+    private static void AppendRow(StringBuilder sb, string label, string value) =>
+        sb.Append(CultureInfo.InvariantCulture, $"                <div class=\"k\">{label}</div><div class=\"v\">{value}</div>\n");
 }

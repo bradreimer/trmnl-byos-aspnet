@@ -34,6 +34,9 @@ public static class Layouts
         new("scores", 390, 304, 400, 166),
     ]);
 
+    /// <summary>What a device shows until it's mapped to a layout. It isn't one of the built-in layouts.</summary>
+    public static readonly DashboardLayout Setup = new("setup", [new("setup", 10, 44, 780, 426)]);
+
     /// <summary>The built-in layouts.</summary>
     public static readonly IReadOnlyList<DashboardLayout> BuiltIn = [Home, Schnorbit];
 

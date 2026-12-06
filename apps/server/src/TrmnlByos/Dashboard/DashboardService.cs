@@ -52,11 +52,16 @@ public sealed class DashboardService
         return configured?.ToLayout() ?? Layouts.BuiltIn.FirstOrDefault(l => string.Equals(l.Id, id, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>The layout and name for a device, or null when it keeps showing uploaded images.</summary>
-    public (DashboardLayout Layout, string? Name)? ResolveDevice(string deviceId)
+    /// <summary>
+    /// The layout and header name for a device: its mapping in <c>Dashboard:Devices</c>, or the
+    /// setup layout and its ID when it isn't mapped.
+    /// </summary>
+    public (DashboardLayout Layout, string Name) ResolveDevice(string deviceId)
     {
         var device = m_options.CurrentValue.Devices.FirstOrDefault(d => string.Equals(d.Id, deviceId, StringComparison.OrdinalIgnoreCase));
-        return device is not null && FindLayout(device.Layout) is { } layout ? (layout, device.Name) : null;
+        return device is not null && FindLayout(device.Layout) is { } layout
+            ? (layout, device.Name ?? deviceId)
+            : (Layouts.Setup, deviceId);
     }
 
     /// <summary>Stores a short message, such as a doorbell compliment, to show on the next render.</summary>

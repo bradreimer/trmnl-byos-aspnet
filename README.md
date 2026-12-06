@@ -17,8 +17,8 @@ and your other services.
 - **Your own history.** Push any number to `POST /api/metrics/{id}`, or sample a Home Assistant
   entity, and chart it by day or week for up to 400 days.
 - **Weather without a key**, from Open-Meteo.
-- **Uploads still work.** A device that isn't mapped to a dashboard shows the images you push to
-  it, as before.
+- **No other system needed.** A new device shows its ID and the two settings that map it to a
+  dashboard.
 - **One small container** for amd64 and arm64, with a health check.
 
 ## Install
@@ -56,8 +56,6 @@ To try the dashboards first, add `-e Dashboard__Demo=true` and open
     -d '{"title": "Doorbell", "text": "Nice hat!"}'
   ```
 
-- Push an image to a device that isn't mapped: `POST /api/screens/{id}/image` with the PNG or JPEG
-  as the body.
 
 Every setting is listed in [Running in Docker](docs/knowledge/running-in-docker.md). To run it
 beside Home Assistant and Immich, see [Running on Schnorbit](docs/knowledge/running-on-schnorbit.md).

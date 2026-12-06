@@ -40,6 +40,19 @@ public class RendererTests
     }
 
     [TestMethod]
+    public void SetupLayout_IsValidAndShowsTheDeviceId()
+    {
+        Assert.AreEqual(0, Layouts.Validate(Layouts.Setup).Count);
+        var empty = DashboardData.Empty(s_now);
+
+        var one = DashboardRenderer.RenderPng(Layouts.Setup, empty, s_context with { DeviceName = "AA:BB:CC:DD:EE:01" });
+        var other = DashboardRenderer.RenderPng(Layouts.Setup, empty, s_context with { DeviceName = "AA:BB:CC:DD:EE:02" });
+
+        PngAssert.IsOneBitPanelImage(one);
+        CollectionAssert.AreNotEqual(one, other, "the ID is drawn on the screen");
+    }
+
+    [TestMethod]
     public void Render_IsDeterministic()
     {
         var data = DemoData.Create(s_now, TimeZoneInfo.Utc);

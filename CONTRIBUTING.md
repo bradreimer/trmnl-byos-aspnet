@@ -95,7 +95,7 @@ Keep them short, and describe intent:
 
 ```text
 feat(dashboard): add a clock card
-fix(firmware): keep the upload flow for unmapped devices
+fix(firmware): send the status field that setup needs
 docs(adr): record the metric storage decision
 ```
 

@@ -11,7 +11,7 @@ namespace TrmnlByos.Tests;
 public class TrmnlDashboardTests
 {
     private const string DashboardDeviceId = "11:22:33:44:55:66";
-    private const string UploadDeviceId = "AA:BB:CC:DD:EE:FF";
+    private const string UnmappedDeviceId = "AA:BB:CC:DD:EE:FF";
 
     private TrmnlWebApplicationFactory m_factory = null!;
     private HttpClient m_client = null!;
@@ -88,18 +88,19 @@ public class TrmnlDashboardTests
     }
 
     [TestMethod]
-    public async Task Dashboard_DisplayPoll_UnmappedDevice_KeepsUploadFlow()
+    public async Task Dashboard_DisplayPoll_UnmappedDevice_ServesSetupScreenWithDashboardRefreshRate()
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/display");
-        request.Headers.Add("ID", UploadDeviceId);
+        request.Headers.Add("ID", UnmappedDeviceId);
         request.Headers.Add("Refresh-Rate", "123");
 
         var response = await m_client.SendAsync(request);
 
         var display = await response.Content.ReadFromJsonAsync<DisplayResponse>();
         Assert.IsNotNull(display);
-        Assert.AreEqual(123, display.refresh_rate);
-        Assert.AreEqual("aa:bb:cc:dd:ee:ff.jpg", display.filename);
+        Assert.AreEqual(600, display.refresh_rate);
+        var image = await m_client.GetAsync(new Uri(display.image_url).PathAndQuery);
+        AssertOneBitPng(await image.Content.ReadAsByteArrayAsync());
     }
 
     [TestMethod]

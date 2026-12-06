@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace TrmnlByos.Tests;
 
-/// <summary>Starts the server with its own data directory, a 1 KB upload limit, and any extra settings.</summary>
+/// <summary>Starts the server with its own data directory and any extra settings.</summary>
 public class TrmnlWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly IReadOnlyDictionary<string, string?> m_settings;
@@ -29,7 +29,6 @@ public class TrmnlWebApplicationFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("Storage:DataDirectory", DataDirectory);
-        builder.UseSetting("Uploads:MaxImageBytes", "1024");
         foreach (var (key, value) in m_settings)
         {
             builder.UseSetting(key, value);

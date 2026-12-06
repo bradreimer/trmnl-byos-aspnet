@@ -83,7 +83,7 @@ Inside `apps/server/src`, each folder has one job:
 | Folder | Holds | Must not |
 | --- | --- | --- |
 | `TrmnlByos.Dashboard/` | Data types, math, `Cards/`, `Drawing/`, `Fonts/`, layouts, the renderer | Call HTTP, read files, or read the clock |
-| `TrmnlByos/Firmware/` | The endpoints the firmware calls, and uploads | Draw |
+| `TrmnlByos/Firmware/` | The endpoints the firmware calls, and the images it fetches | Draw |
 | `TrmnlByos/Screens/` | `ScreenStore` (devices and images) and the landing page | Know about dashboards' data |
 | `TrmnlByos/Dashboard/` | Settings, their validator, `DashboardService`, endpoints, and `Sources/` | Draw directly; it calls the renderer |
 | `TrmnlByos/Metrics/` | `MetricStore` and `POST /api/metrics/{id}` | |
@@ -110,7 +110,7 @@ When documents disagree, the order of authority is: ADRs, then specs, then knowl
 - Tests use MSTest: `[TestClass]`, `[TestMethod]`, `Assert.*`, `[TestInitialize]` and
   `[TestCleanup]`, and names like `Workflow_DeviceSetup_ReturnsValidSetupResponse`.
 - One logical change per commit. Commit messages describe intent, for example
-  `feat(dashboard): add a clock card` or `fix(firmware): keep the upload flow for unmapped devices`.
+  `feat(dashboard): add a clock card` or `fix(firmware): send the status field that setup needs`.
 
 ## Validation before you consider work done
 

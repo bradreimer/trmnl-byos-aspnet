@@ -7,127 +7,69 @@ using TrmnlByos.Models;
 namespace TrmnlByos.Screens;
 
 /// <summary>
-/// The devices the server has seen, kept in memory, and their images, kept on disk under the data
-/// directory. Images are named by their SHA-256 hash, so a new image means a new file name and the
-/// firmware redraws. Each device keeps its last <see cref="MaxImagesPerDevice"/> images.
+/// The devices the server has seen and the images drawn for them, both in memory. An image is
+/// named by the first 16 hex digits of its SHA-256 hash, so a new image means a new file name and
+/// the firmware redraws; the same image keeps its name and the firmware shows its cached copy. The
+/// name with <c>.png</c> is 20 characters, which fits the firmware's 31-character file names. Each device keeps its last
+/// <see cref="ImagesPerDevice"/> images, so the one it was just told to fetch is always there.
+/// Nothing is kept on disk: after a restart, the next poll draws a new image.
 /// </summary>
-public sealed class ScreenStore
+public sealed class ScreenStore(TimeProvider timeProvider)
 {
-    private readonly ConcurrentDictionary<string, List<string>> m_historyByDevice = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<string, int> m_usageCounts = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Lock m_trackingLock = new();
-    private readonly ILogger<ScreenStore> m_logger;
-    private readonly TimeProvider m_timeProvider;
+    /// <summary>How many drawn images each device keeps.</summary>
+    public const int ImagesPerDevice = 2;
 
-    public ScreenStore(StorageOptions storage, IConfiguration configuration, ILogger<ScreenStore> logger, TimeProvider timeProvider)
-    {
-        ArgumentNullException.ThrowIfNull(storage);
-        ArgumentNullException.ThrowIfNull(configuration);
-        DataDirectory = storage.DataDirectory;
-        MaxImageBytes = configuration.GetValue<int?>("Uploads:MaxImageBytes") ?? 10 * 1024 * 1024;
-        MaxImagesPerDevice = configuration.GetValue<int?>("Uploads:MaxImagesPerDevice") ?? 10;
-        m_logger = logger;
-        m_timeProvider = timeProvider;
-        StartedAt = timeProvider.GetUtcNow();
-    }
-
-    /// <summary>Where images are saved.</summary>
-    public string DataDirectory { get; }
-
-    /// <summary>The largest upload accepted, in bytes.</summary>
-    public int MaxImageBytes { get; }
-
-    /// <summary>How many images each device keeps.</summary>
-    public int MaxImagesPerDevice { get; }
+    private readonly ConcurrentDictionary<string, ScreenInfo> m_screens = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, byte[]> m_images = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Queue<string>> m_imagesByDevice = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Lock m_imagesLock = new();
 
     /// <summary>When the server started.</summary>
-    public DateTimeOffset StartedAt { get; }
+    public DateTimeOffset StartedAt { get; } = timeProvider.GetUtcNow();
 
-    /// <summary>Every device the server has seen since it started, keyed by lowercase ID.</summary>
-    public ConcurrentDictionary<string, ScreenInfo> Screens { get; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Every device seen since the server started.</summary>
+    public IReadOnlyCollection<ScreenInfo> Screens => m_screens.Values.ToList();
 
-    /// <summary>
-    /// Saves image bytes under a content-hash name, points the device at it, and deletes images
-    /// that fell out of the device's retention window.
-    /// </summary>
-    public async Task<ScreenInfo> StoreImageAsync(string normalizedId, string deviceId, byte[] imageBytes, string extension)
+    /// <summary>Records a call from a device. A header it didn't send keeps its last value.</summary>
+    public ScreenInfo Record(ScreenInfo seen) =>
+        m_screens.AddOrUpdate(seen.Id, seen, (_, old) => seen with
+        {
+            Name = seen.Name ?? old.Name,
+            Model = seen.Model ?? old.Model,
+            Firmware = seen.Firmware ?? old.Firmware,
+            BatteryVoltage = seen.BatteryVoltage ?? old.BatteryVoltage,
+            WifiRssi = seen.WifiRssi ?? old.WifiRssi,
+            Layout = seen.Layout ?? old.Layout,
+            ImagePath = seen.ImagePath ?? old.ImagePath,
+        });
+
+    /// <summary>Keeps a PNG drawn for a device, and returns its path, <c>/screens/{hash}.png</c>.</summary>
+    public string AddImage(string deviceId, byte[] png)
     {
-        var hash = Convert.ToHexString(SHA256.HashData(imageBytes)).ToLowerInvariant();
-        var newImagePath = $"/screens/{hash}{extension}";
-        var newFilePath = Path.Combine(DataDirectory, $"{hash}{extension}");
-
-        if (!File.Exists(newFilePath))
+        ArgumentNullException.ThrowIfNull(png);
+        var name = Convert.ToHexStringLower(SHA256.HashData(png))[..16];
+        lock (m_imagesLock)
         {
-            await File.WriteAllBytesAsync(newFilePath, imageBytes).ConfigureAwait(false);
-        }
-
-        var staleImagePaths = new List<string>();
-        lock (m_trackingLock)
-        {
-            var history = m_historyByDevice.GetOrAdd(normalizedId, static _ => []);
-
-            // Re-uploads of the same bytes keep the same file name, so only a change of image counts.
-            if (history.Count == 0 || !string.Equals(history[^1], newImagePath, StringComparison.Ordinal))
+            m_images[name] = png;
+            var recent = m_imagesByDevice.TryGetValue(deviceId, out var queue) ? queue : m_imagesByDevice[deviceId] = new();
+            if (!recent.Contains(name))
             {
-                history.Add(newImagePath);
-                m_usageCounts.AddOrUpdate(newImagePath, 1, static (_, count) => count + 1);
+                recent.Enqueue(name);
             }
 
-            while (history.Count > MaxImagesPerDevice)
+            while (recent.Count > ImagesPerDevice)
             {
-                var removed = history[0];
-                history.RemoveAt(0);
-
-                if (!m_usageCounts.TryGetValue(removed, out var usage))
+                var old = recent.Dequeue();
+                if (!m_imagesByDevice.Values.Any(q => q.Contains(old)))
                 {
-                    m_logger.LogWarning("Image usage count missing for path {ImagePath}", removed);
-                    continue;
-                }
-
-                if (usage > 1)
-                {
-                    m_usageCounts[removed] = usage - 1;
-                }
-                else
-                {
-                    m_usageCounts.TryRemove(removed, out _);
-                    staleImagePaths.Add(removed);
+                    m_images.TryRemove(old, out _);
                 }
             }
         }
 
-        foreach (var stale in staleImagePaths)
-        {
-            var staleFile = Path.Combine(DataDirectory, Path.GetFileName(stale));
-            try
-            {
-                File.Delete(staleFile);
-            }
-            catch (IOException ex)
-            {
-                m_logger.LogWarning(ex, "Failed to delete stale image file {FilePath}", staleFile);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                m_logger.LogWarning(ex, "Failed to delete stale image file {FilePath}", staleFile);
-            }
-        }
-
-        var now = m_timeProvider.GetUtcNow();
-        return Screens.AddOrUpdate(
-            normalizedId,
-            static (key, state) => new ScreenInfo(
-                Id: key,
-                Name: $"Screen {key}",
-                LastUpdated: state.Now,
-                LastScreenFetched: DateTimeOffset.MinValue,
-                ImagePath: state.Path,
-                DeviceId: state.DeviceId,
-                Model: null,
-                Firmware: null,
-                RefreshRate: null,
-                LastSeen: state.Now),
-            static (_, existing, state) => existing with { LastUpdated = state.Now, ImagePath = state.Path, LastSeen = state.Now },
-            (Now: now, Path: newImagePath, DeviceId: deviceId));
+        return $"/screens/{name}.png";
     }
+
+    /// <summary>The PNG with this hash, or null when no device holds it.</summary>
+    public byte[]? FindImage(string name) => m_images.TryGetValue(name, out var png) ? png : null;
 }

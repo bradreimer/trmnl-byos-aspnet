@@ -18,6 +18,7 @@ public static class CardRegistry
         new ServicesCard(),
         new PackCard(),
         new ScoresCard(),
+        new SetupCard(),
     ];
 
     /// <summary>Returns the card with this ID, or null.</summary>

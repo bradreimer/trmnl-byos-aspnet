@@ -23,11 +23,11 @@ TRMNL ──GET /api/display──▶ trmnl-byos ──▶ metrics.jsonl     (ow
                                │        ├─▶ floppy-schnauzer  (/api/scores/top)
                                │        └─▶ health checks     (Immich, Fibotrail, ...)
                                ▼
-                    800×480 drawing ─▶ dithered 1-bit PNG ─▶ /data/<hash>.png
+                    800×480 drawing ─▶ dithered 1-bit PNG ─▶ /screens/<hash>.png
 ```
 
 The server reuses fetched data for 60 seconds, so two devices that wake up together cause one
-round of calls. A device that isn't listed in the settings keeps the upload flow.
+round of calls. A device that isn't listed in the settings shows its ID and the settings that map it.
 
 ## Prerequisites
 
@@ -106,8 +106,8 @@ and the settings in `trmnl.env`. To move:
    `Dashboard__HomeAssistant__WeatherEntity` with the `Dashboard__Weather__*` coordinates.
 1. Stop the old container: `docker compose -f docker-compose.yml down`, from the old checkout.
 1. Start the new one as shown in [Deploy](#deploy). Images from `./data` aren't needed: the server
-   draws a fresh dashboard on the next poll, and devices that show uploads get them again on the
-   next upload.
+   draws a fresh screen on every poll. Turn off the Home Assistant automation that pushed images;
+   the server no longer accepts them.
 
 ## Push a metric
 

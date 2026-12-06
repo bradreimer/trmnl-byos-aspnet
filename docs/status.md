@@ -35,6 +35,12 @@ will be `v0.2.0`, after the branch merges and CI passes on `main`.
   `Dashboard:DefaultLayout`, `Metrics:Path`, `GET /api/dashboard/cards`, card descriptions,
   `ScreenInfo.Description`, `TEST_DATA_DIR`, and the two deploy scripts. Only the firmware
   contract stays stable.
+- [#13](https://github.com/bradreimer/trmnl-byos-aspnet/issues/13) The firmware contract was checked against firmware v1.8.20.
+  Setup now sends `status: 200`, which the firmware requires, and the server reads the firmware's
+  own header names, `Refresh-Rate` and `FW-Version`.
+- [#14](https://github.com/bradreimer/trmnl-byos-aspnet/issues/14) Every screen is drawn by the server. Uploads are gone; a
+  device that isn't mapped shows its ID. Images live in memory, so `/data` holds only
+  `metrics.jsonl`.
 
 ## In progress
 
