@@ -158,4 +158,14 @@ public class TrmnlWorkflowTests
         StringAssert.Contains(html, "the setup screen");
         StringAssert.Contains(html, "/screens/");
     }
+
+    [TestMethod]
+    public async Task Workflow_LandingPage_NoMappedDevices_SaysHowToMapOne()
+    {
+        var html = await m_client.GetStringAsync("/");
+
+        StringAssert.Contains(html, "No devices are mapped yet");
+        StringAssert.Contains(html, "Dashboard__Devices__0__Id");
+        StringAssert.Contains(html, "Dashboard__Devices__0__Layout");
+    }
 }

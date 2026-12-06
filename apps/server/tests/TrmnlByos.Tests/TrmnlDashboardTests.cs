@@ -2,6 +2,7 @@
 
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
 using TrmnlByos.Dashboard;
 using TrmnlByos.Models;
 
@@ -12,6 +13,7 @@ public class TrmnlDashboardTests
 {
     private const string DashboardDeviceId = "11:22:33:44:55:66";
     private const string UnmappedDeviceId = "AA:BB:CC:DD:EE:FF";
+    private const string PlannedDeviceId = "22:33:44:55:66:77";
 
     private TrmnlWebApplicationFactory m_factory = null!;
     private HttpClient m_client = null!;
@@ -27,6 +29,9 @@ public class TrmnlDashboardTests
             ["Dashboard:Devices:0:Id"] = DashboardDeviceId,
             ["Dashboard:Devices:0:Name"] = "TRMNL-001",
             ["Dashboard:Devices:0:Layout"] = "home",
+            ["Dashboard:Devices:1:Id"] = PlannedDeviceId,
+            ["Dashboard:Devices:1:Name"] = "Hall <&> TRMNL",
+            ["Dashboard:Devices:1:Layout"] = "schnorbit",
             ["Dashboard:Metrics:0:Id"] = "steps",
             ["Dashboard:Metrics:0:Label"] = "Steps",
             ["Dashboard:Layouts:0:Id"] = "weather-only",
@@ -170,6 +175,62 @@ public class TrmnlDashboardTests
 
         var error = Assert.ThrowsExactly<Microsoft.Extensions.Options.OptionsValidationException>(() => factory.CreateClient());
         StringAssert.Contains(error.Message, "Dashboard__HomeAssistant__Token");
+    }
+
+    [TestMethod]
+    public async Task LandingPage_MappedDeviceNotSeen_ShowsItsPlannedScreen()
+    {
+        var html = await m_client.GetStringAsync("/");
+
+        StringAssert.Contains(html, "Planned screens");
+        StringAssert.Contains(html, PlannedDeviceId);
+        StringAssert.Contains(html, "not seen yet");
+        StringAssert.Contains(html, "/dashboards/schnorbit.png?device=Hall%20%3C%26%3E%20TRMNL");
+    }
+
+    [TestMethod]
+    public async Task LandingPage_MappedDeviceSeen_ShowsWhenItWasLastSeen()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/display");
+        request.Headers.Add("ID", DashboardDeviceId);
+        await m_client.SendAsync(request);
+
+        var html = await m_client.GetStringAsync("/");
+        var planned = html[html.IndexOf("Planned screens", StringComparison.Ordinal)..html.IndexOf("<h2>Layouts</h2>", StringComparison.Ordinal)];
+
+        StringAssert.Contains(planned, "TRMNL-001");
+        StringAssert.Contains(planned, "just now");
+        StringAssert.Contains(planned, "not seen yet", "the other mapped device hasn't polled");
+    }
+
+    [TestMethod]
+    public async Task LandingPage_DeviceName_IsHtmlEncoded()
+    {
+        var html = await m_client.GetStringAsync("/");
+
+        StringAssert.Contains(html, "Hall &lt;&amp;&gt; TRMNL");
+        Assert.IsFalse(html.Contains("Hall <&> TRMNL", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public async Task LandingPage_EveryLayout_IsAPreviewThatAnswersPng()
+    {
+        var html = await m_client.GetStringAsync("/");
+        var sources = Regex.Matches(html, "<img [^>]*src=\"(/dashboards/[^\"]+)\"")
+            .Select(m => WebUtility.HtmlDecode(m.Groups[1].Value))
+            .ToList();
+
+        foreach (var layout in new[] { "home", "schnorbit", "weather-only" })
+        {
+            CollectionAssert.Contains(sources, $"/dashboards/{layout}.png", $"the {layout} layout has a preview");
+        }
+
+        foreach (var source in sources)
+        {
+            var response = await m_client.GetAsync(source);
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, source);
+            AssertOneBitPng(await response.Content.ReadAsByteArrayAsync());
+        }
     }
 
     private static void AssertOneBitPng(byte[] png)

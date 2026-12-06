@@ -47,7 +47,7 @@ app.MapMetrics();
 
 app.MapGet("/", (ScreenStore store, DashboardService dashboards, TimeProvider time) =>
     Results.Content(
-        LandingPage.Build(store.Screens, store.StartedAt, time.GetUtcNow(), HealthCheck.Version, dashboards.LayoutIds),
+        LandingPage.Build(store.Screens, store.StartedAt, time.GetUtcNow(), HealthCheck.Version, dashboards.PlannedScreens, dashboards.LayoutIds),
         "text/html; charset=utf-8"));
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "trmnl-byod-dotnet", version = HealthCheck.Version }));
 

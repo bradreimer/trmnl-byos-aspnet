@@ -45,6 +45,10 @@ public sealed class DashboardService
     public IEnumerable<string> LayoutIds =>
         Layouts.BuiltIn.Select(l => l.Id).Concat(m_options.CurrentValue.Layouts.Select(l => l.Id)).Distinct(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Every device in <c>Dashboard:Devices</c>, with the header name it shows.</summary>
+    public IReadOnlyList<PlannedScreen> PlannedScreens =>
+        m_options.CurrentValue.Devices.Select(d => new PlannedScreen(d.Id, d.Name ?? d.Id, d.Layout)).ToList();
+
     /// <summary>A configured layout, then a built-in one, or null.</summary>
     public DashboardLayout? FindLayout(string id)
     {

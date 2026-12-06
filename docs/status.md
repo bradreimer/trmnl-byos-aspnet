@@ -41,6 +41,8 @@ will be `v0.2.0`, after the branch merges and CI passes on `main`.
 - [#14](https://github.com/bradreimer/trmnl-byos-aspnet/issues/14) Every screen is drawn by the server. Uploads are gone; a
   device that isn't mapped shows its ID. Images live in memory, so `/data` holds only
   `metrics.jsonl`.
+- [#16](https://github.com/bradreimer/trmnl-byos-aspnet/issues/16) The landing page shows the planned screen of every mapped device, before
+  it first polls, and a preview of every layout.
 
 ## In progress
 
