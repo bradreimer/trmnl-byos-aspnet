@@ -103,7 +103,11 @@ Other dashboard settings, such as `Dashboard__CacheSeconds` and
 | `Dashboard__Weather__Latitude` | `49.2827` | Set both coordinates to turn on the weather. |
 | `Dashboard__Weather__Longitude` | `-123.1207` | |
 | `Dashboard__Weather__Name` | `Home` | Name on the weather card. |
-| `Dashboard__Weather__TemperatureUnit` | `celsius` | `celsius` or `fahrenheit`. |
+| `Dashboard__Weather__TemperatureUnit` | `celsius` | `celsius` or `fahrenheit`. Places use it too. |
+| `Dashboard__Weather__Places__0__Id` | `orlando` | Another place to fetch the weather for. A `weather` slot with this `Option` shows it. Lowercase letters, digits, and hyphens. |
+| `Dashboard__Weather__Places__0__Name` | `Orlando` | Name on the weather card; the ID when empty. |
+| `Dashboard__Weather__Places__0__Latitude` | `28.4195` | Both coordinates are required. |
+| `Dashboard__Weather__Places__0__Longitude` | `-81.5812` | |
 
 ### Home Assistant
 
@@ -122,6 +126,17 @@ Other dashboard settings, such as `Dashboard__CacheSeconds` and
 | `Dashboard__HomeAssistant__Sensors__2__Icon` | `thermometer` | |
 | `Dashboard__HomeAssistant__ActivityEntity` | `binary_sensor.front_door` | Its last change shows as "58 min ago". |
 | `Dashboard__HomeAssistant__ActivityLabel` | `Front door` | |
+
+### Countdown
+
+The `countdown` card counts down to a date kept in Home Assistant, such as an `input_datetime`
+with a date only. It needs the Home Assistant settings above.
+
+| Variable | Example | Description |
+| --- | --- | --- |
+| `Dashboard__Countdown__Title` | `Walt Disney World` | Title of the card. |
+| `Dashboard__Countdown__Entity` | `input_datetime.trip_start` | Its state, `yyyy-MM-dd`, is the date. Turns the countdown on. |
+| `Dashboard__Countdown__StartEntity` | `input_datetime.countdown_start` | Optional. When the wait began; draws the progress bar. |
 
 ### Other projects
 

@@ -38,6 +38,7 @@ public static class DashboardServiceCollectionExtensions
         services.AddSingleton<IDashboardSource, DogTaggerSource>();
         services.AddSingleton<IDashboardSource, FloppySchnauzerSource>();
         services.AddSingleton<IDashboardSource, ServiceChecksSource>();
+        services.AddSingleton<IDashboardSource, CountdownSource>();
 
         services.AddSingleton<DashboardService>();
         return services;

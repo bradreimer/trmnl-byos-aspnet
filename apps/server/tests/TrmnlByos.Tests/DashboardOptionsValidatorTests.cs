@@ -56,6 +56,55 @@ public class DashboardOptionsValidatorTests
     }
 
     [TestMethod]
+    public void Problems_BadWeatherPlaces_AreReported()
+    {
+        var options = new DashboardOptions
+        {
+            Weather = new WeatherOptions
+            {
+                Places =
+                [
+                    new WeatherPlaceOptions { Id = "orlando", Latitude = 28.42, Longitude = -81.58 },
+                    new WeatherPlaceOptions { Id = "orlando", Latitude = 28.42, Longitude = -81.58 },
+                    new WeatherPlaceOptions { Id = "Paris", Latitude = 48.86, Longitude = 2.35 },
+                    new WeatherPlaceOptions { Id = "tokyo", Latitude = 35.68 },
+                ],
+            },
+            Layouts =
+            [
+                new LayoutOptions
+                {
+                    Id = "trip",
+                    Slots =
+                    [
+                        new SlotOptions { Card = "weather", Option = "orlando", X = 10, Y = 44, Width = 300, Height = 230 },
+                        new SlotOptions { Card = "weather", Option = "lisbon", X = 320, Y = 44, Width = 300, Height = 230 },
+                    ],
+                },
+            ],
+        };
+
+        var problems = DashboardOptionsValidator.Problems(options);
+
+        Assert.AreEqual(4, problems.Count, string.Join("\n", problems));
+        Assert.IsTrue(problems.Any(p => p.Contains("\"orlando\" is listed twice", StringComparison.Ordinal)));
+        Assert.IsTrue(problems.Any(p => p.Contains("\"Paris\"", StringComparison.Ordinal)));
+        Assert.IsTrue(problems.Any(p => p.Contains("\"tokyo\" needs a Latitude", StringComparison.Ordinal)));
+        Assert.IsTrue(problems.Any(p => p.Contains("\"lisbon\"", StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
+    public void Problems_CountdownWithoutHomeAssistant_IsReported()
+    {
+        var options = new DashboardOptions { Countdown = new CountdownOptions { Entity = "input_datetime.trip_start" } };
+
+        var problems = DashboardOptionsValidator.Problems(options);
+
+        Assert.AreEqual(1, problems.Count, string.Join("\n", problems));
+        StringAssert.Contains(problems[0], "Dashboard:Countdown:Entity");
+    }
+
+    [TestMethod]
     public void Problems_HalfAWeatherLocation_IsReported()
     {
         var options = new DashboardOptions { Weather = new WeatherOptions { Latitude = 49.3 } };

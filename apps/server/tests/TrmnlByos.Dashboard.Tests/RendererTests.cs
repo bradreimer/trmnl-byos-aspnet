@@ -78,6 +78,20 @@ public class RendererTests
     }
 
     [TestMethod]
+    public void WeatherCard_Option_ShowsThatPlace()
+    {
+        var data = DemoData.Create(s_now, TimeZoneInfo.Utc);
+        DashboardLayout Weather(string? option) => new("test", [new LayoutSlot("weather", 490, 44, 300, 230, option)]);
+
+        var home = DashboardRenderer.RenderPng(Weather(null), data, s_context);
+        var away = DashboardRenderer.RenderPng(Weather(DemoData.PlaceId), data, s_context);
+        var missing = DashboardRenderer.RenderPng(Weather("nowhere"), data, s_context);
+
+        CollectionAssert.AreNotEqual(home, away, "the option picks the place's forecast");
+        CollectionAssert.AreNotEqual(away, missing, "an unknown place draws a hint");
+    }
+
+    [TestMethod]
     public void Registry_IdsAreUnique()
     {
         var ids = CardRegistry.All.Select(c => c.Id).ToList();

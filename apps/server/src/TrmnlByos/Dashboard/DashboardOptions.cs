@@ -48,6 +48,9 @@ public sealed class DashboardOptions
 
     /// <summary>Services to health-check for the <c>services</c> card.</summary>
     public List<ServiceCheck> Services { get; set; } = [];
+
+    /// <summary>A date the <c>countdown</c> card counts down to, read from Home Assistant.</summary>
+    public CountdownOptions Countdown { get; set; } = new();
 }
 
 public sealed class DashboardDevice
@@ -131,7 +134,43 @@ public sealed class WeatherOptions
     /// <summary>The Open-Meteo forecast API. Change it only for a self-hosted Open-Meteo.</summary>
     public Uri BaseUrl { get; set; } = new("https://api.open-meteo.com/");
 
+    /// <summary>
+    /// More places to fetch the weather for, in the same unit. A <c>weather</c> slot shows one when
+    /// its option is the place's ID.
+    /// </summary>
+    public List<WeatherPlaceOptions> Places { get; set; } = [];
+
     public bool IsConfigured => Latitude is not null && Longitude is not null;
+}
+
+public sealed class WeatherPlaceOptions
+{
+    /// <summary>Lowercase letters, digits, and hyphens, such as <c>orlando</c>. A <c>weather</c> slot names it as its option.</summary>
+    public string Id { get; set; } = "";
+
+    /// <summary>Name shown on the weather card. Defaults to the ID.</summary>
+    public string? Name { get; set; }
+
+    public double? Latitude { get; set; }
+
+    public double? Longitude { get; set; }
+}
+
+public sealed class CountdownOptions
+{
+    /// <summary>Title of the <c>countdown</c> card, such as <c>Walt Disney World</c>.</summary>
+    public string Title { get; set; } = "Countdown";
+
+    /// <summary>
+    /// Home Assistant entity whose state is the date to count down to, as <c>yyyy-MM-dd</c>, such
+    /// as an <c>input_datetime</c> with a date only. The countdown is off while it's empty.
+    /// </summary>
+    public string? Entity { get; set; }
+
+    /// <summary>Optional entity whose state is the date the wait began. It draws the progress bar.</summary>
+    public string? StartEntity { get; set; }
+
+    public bool IsConfigured => !string.IsNullOrWhiteSpace(Entity);
 }
 
 public sealed class HomeAssistantOptions

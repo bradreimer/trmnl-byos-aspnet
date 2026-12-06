@@ -181,7 +181,7 @@ internal static class Icons
         }
     }
 
-    /// <summary>Small glyph for a sensor row: thermometer, droplet, door, clock, house or dot.</summary>
+    /// <summary>Small glyph for a title or sensor row: thermometer, droplet, door, clock, house, paw, star or dot.</summary>
     public static void Glyph(SKCanvas canvas, string name, float cx, float cy, float size)
     {
         var line = Math.Max(2f, size / 10f);
@@ -238,6 +238,30 @@ internal static class Icons
                 canvas.DrawCircle(cx - 0.1f * s, cy - 0.28f * s, 0.09f * s, fill);
                 canvas.DrawCircle(cx + 0.1f * s, cy - 0.28f * s, 0.09f * s, fill);
                 canvas.DrawCircle(cx + 0.28f * s, cy - 0.06f * s, 0.09f * s, fill);
+                break;
+            case "star":
+                using (var builder = new SKPathBuilder())
+                {
+                    for (var i = 0; i < 10; i++)
+                    {
+                        var radius = (i % 2 == 0 ? 0.48f : 0.2f) * s;
+                        var angle = (i * MathF.PI / 5) - (MathF.PI / 2);
+                        var point = new SKPoint(cx + (radius * MathF.Cos(angle)), cy + (radius * MathF.Sin(angle)));
+                        if (i == 0)
+                        {
+                            builder.MoveTo(point);
+                        }
+                        else
+                        {
+                            builder.LineTo(point);
+                        }
+                    }
+
+                    builder.Close();
+                    using var path = builder.Detach();
+                    canvas.DrawPath(path, fill);
+                }
+
                 break;
             default:
                 canvas.DrawCircle(cx, cy, 0.18f * s, fill);

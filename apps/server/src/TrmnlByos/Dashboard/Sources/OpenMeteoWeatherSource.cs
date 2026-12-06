@@ -7,32 +7,57 @@ using System.Text.Json;
 namespace TrmnlByos.Dashboard.Sources;
 
 /// <summary>
-/// Fills <see cref="DashboardData.Weather"/> from Open-Meteo: free, no key, and no Home Assistant
-/// needed. See ADR-008 and docs/specs/dashboards.md.
+/// Fills <see cref="DashboardData.Weather"/> and <see cref="DashboardData.Places"/> from
+/// Open-Meteo: free, no key, and no Home Assistant needed. The home location and each place are
+/// fetched in parallel; if one call fails, the whole source fails and every weather card shows its
+/// hint. See ADR-008 and docs/specs/dashboards.md.
 /// </summary>
 public sealed class OpenMeteoWeatherSource(IHttpClientFactory httpClientFactory) : IDashboardSource
 {
     public string Name => "open-meteo";
 
-    public bool IsEnabled(DashboardOptions options) => options.Weather.IsConfigured;
+    public bool IsEnabled(DashboardOptions options) => options.Weather.IsConfigured || options.Weather.Places.Count > 0;
 
     public async Task<Func<DashboardData, DashboardData>> FetchAsync(SourceContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         var weather = context.Options.Weather;
         using var client = httpClientFactory.CreateClient(DashboardService.HttpClientName);
-        var json = await client.GetFromJsonAsync<JsonElement>(RequestUri(weather), cancellationToken).ConfigureAwait(false);
-        var info = Parse(json, weather.Name);
-        return data => data with { Weather = info };
+
+        async Task<WeatherInfo> FetchOne(double? latitude, double? longitude, string name)
+        {
+            var json = await client.GetFromJsonAsync<JsonElement>(RequestUri(weather, latitude, longitude), cancellationToken).ConfigureAwait(false);
+            return Parse(json, name);
+        }
+
+        var home = weather.IsConfigured ? FetchOne(weather.Latitude, weather.Longitude, weather.Name) : null;
+        var places = weather.Places.Select(p => FetchOne(p.Latitude, p.Longitude, string.IsNullOrWhiteSpace(p.Name) ? p.Id : p.Name)).ToList();
+        await Task.WhenAll(home is null ? places : places.Append(home)).ConfigureAwait(false);
+
+        var info = home is null ? null : await home.ConfigureAwait(false);
+        var byId = new Dictionary<string, WeatherInfo>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < places.Count; i++)
+        {
+            byId[weather.Places[i].Id] = await places[i].ConfigureAwait(false);
+        }
+
+        return data => data with { Weather = info, Places = byId };
     }
 
-    /// <summary>The forecast request: current conditions and six days, in the location's own time zone.</summary>
+    /// <summary>The forecast request for the home location.</summary>
     public static Uri RequestUri(WeatherOptions weather)
     {
         ArgumentNullException.ThrowIfNull(weather);
-        var latitude = weather.Latitude?.ToString("0.####", CultureInfo.InvariantCulture);
-        var longitude = weather.Longitude?.ToString("0.####", CultureInfo.InvariantCulture);
-        var query = $"v1/forecast?latitude={latitude}&longitude={longitude}"
+        return RequestUri(weather, weather.Latitude, weather.Longitude);
+    }
+
+    /// <summary>The forecast request: current conditions and six days, in the location's own time zone.</summary>
+    public static Uri RequestUri(WeatherOptions weather, double? latitude, double? longitude)
+    {
+        ArgumentNullException.ThrowIfNull(weather);
+        var lat = latitude?.ToString("0.####", CultureInfo.InvariantCulture);
+        var lon = longitude?.ToString("0.####", CultureInfo.InvariantCulture);
+        var query = $"v1/forecast?latitude={lat}&longitude={lon}"
             + "&current=temperature_2m,weather_code,is_day"
             + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum"
             + $"&temperature_unit={weather.TemperatureUnit}&timezone=auto&forecast_days=6";
