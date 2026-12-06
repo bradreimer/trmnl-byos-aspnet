@@ -5,6 +5,7 @@ root = true
 
 # All files
 [*]
+end_of_line = lf
 indent_style = space
 insert_final_newline = true
 trim_trailing_whitespace = true
@@ -38,6 +39,11 @@ indent_size = 2
 # Markdown files
 [*.md]
 trim_trailing_whitespace = false
+
+# Every C# file starts with this header. IDE0073 fails the build when it's missing.
+[*.cs]
+file_header_template = Copyright (c) 2026 Brad Reimer. Licensed under the MIT License.
+dotnet_diagnostic.IDE0073.severity = warning
 
 # Dotnet code style settings:
 [*.{cs,vb}]

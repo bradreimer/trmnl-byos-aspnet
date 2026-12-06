@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <!-- SkiaSharp ships a native library; unpack it from the single file at startup. -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- The runtime identifier is passed at publish time, for example -r linux-x64. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TrmnlByos.Dashboard/TrmnlByos.Dashboard.csproj" />
+  </ItemGroup>
+</Project>

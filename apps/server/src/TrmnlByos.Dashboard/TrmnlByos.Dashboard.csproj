@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure rendering: plain data in, a 1-bit PNG out. No HTTP, no files, no clock (ADR-006). -->
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Inter, SIL Open Font License 1.1 (see Fonts/OFL.txt). -->
+    <EmbeddedResource Include="Fonts\*.otf" />
+  </ItemGroup>
+</Project>

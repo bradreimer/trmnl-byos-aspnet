@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TrmnlByos/TrmnlByos.csproj" />
+    <Project Path="src/TrmnlByos.Dashboard/TrmnlByos.Dashboard.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TrmnlByos.Tests/TrmnlByos.Tests.csproj" />
+    <Project Path="tests/TrmnlByos.Dashboard.Tests/TrmnlByos.Dashboard.Tests.csproj" />
+  </Folder>
+</Solution>
