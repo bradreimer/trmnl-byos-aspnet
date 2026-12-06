@@ -48,7 +48,7 @@ What becomes easier or harder because of this decision?
 | ADR | Decision | Status |
 | --- | --- | --- |
 | [ADR-001-technology-stack.md](ADR-001-technology-stack.md) | C# and ASP.NET Core for the server, SkiaSharp for drawing | Accepted |
-| [ADR-002-one-container-devices-on-plain-http.md](ADR-002-one-container-devices-on-plain-http.md) | One container on Schnorbit, and devices poll over plain HTTP | Accepted |
+| [ADR-002-one-container-devices-on-plain-http.md](ADR-002-one-container-devices-on-plain-http.md) | One container on a home server, and devices poll over plain HTTP | Accepted |
 | [ADR-003-secrets-from-env.md](ADR-003-secrets-from-env.md) | Settings and secrets come from `.env`, and the server stops when they're wrong | Accepted |
 | [ADR-004-server-drawn-one-bit-png.md](ADR-004-server-drawn-one-bit-png.md) | The server draws each screen as a 1-bit PNG | Accepted |
 | [ADR-005-cards-are-plug-in-modules.md](ADR-005-cards-are-plug-in-modules.md) | Cards and data sources are plug-in modules behind a registry | Accepted |

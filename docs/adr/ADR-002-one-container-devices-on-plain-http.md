@@ -1,4 +1,4 @@
-# ADR-002: One container on Schnorbit, and devices poll over plain HTTP
+# ADR-002: One container on a home server, and devices poll over plain HTTP
 
 ## Status
 
@@ -6,18 +6,18 @@ Accepted
 
 ## Context
 
-The server runs on Schnorbit, the maintainer's home server, beside Immich, Home Assistant, and the
-other projects. Traefik serves them at `*.schnorbit.home.arpa` with a private certificate. The
-TRMNL firmware runs on an ESP32 and may not trust that certificate. The devices and Schnorbit are
+The server runs on a home server, beside Immich, Home Assistant, and the
+other projects. Traefik serves them at `*.<your-domain>` with a private certificate. The
+TRMNL firmware runs on an ESP32 and may not trust that certificate. The devices and the server are
 on the same home network.
 
 ## Decision
 
 - One image holds the whole server. `docker/Dockerfile` builds it, and `docker/compose.yml` runs
   it with a named volume on `/data`.
-- `docker/compose.schnorbit.yml` adds the Traefik `proxy` network and the `immich_default` network,
+- `docker/compose.homelab.yml` adds the Traefik `proxy` network and the `immich_default` network,
   so the server reaches the other projects by container name.
-- Port 2300 on the host stays published, and devices poll `http://<schnorbit>:2300`. Browsers may
+- Port 2300 on the host stays published, and devices poll `http://<server>:2300`. Browsers may
   use the Traefik route over HTTPS.
 
 ## Alternatives considered

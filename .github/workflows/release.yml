@@ -60,7 +60,7 @@ jobs:
             exit 1
           fi
 
-      # Schnorbit and Raspberry Pi hosts both run this image.
+      # Home server and Raspberry Pi hosts both run this image.
       - uses: docker/setup-qemu-action@v3
 
       - uses: docker/setup-buildx-action@v3

@@ -38,7 +38,7 @@ home, my services, and my own numbers, so that I see what matters without openin
 - `Dashboard:Devices` maps a device ID to a layout and a header name. A device that isn't mapped
   shows the `setup` layout: one `setup` card with its ID and the two settings that map it. The
   setup layout isn't offered as a built-in layout.
-- The built-in layouts are `home` (metric, metric bars, weather, home) and `schnorbit`
+- The built-in layouts are `home` (metric, metric bars, weather, home) and `homelab`
   (services, pack, scores).
 - `Dashboard:Layouts` adds layouts. A slot is `Card`, `X`, `Y`, `Width`, `Height`, and an
   optional `Option`. A configured layout with a built-in ID replaces the built-in one.

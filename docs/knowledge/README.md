@@ -1,7 +1,7 @@
 # Knowledge
 
 Knowledge documents are reference material: how things are, what we learned, and facts the
-project depends on. Examples are how a screen is drawn, and how to run the server on Schnorbit.
+project depends on. Examples are how a screen is drawn, and how to run the server on a home lab.
 
 A knowledge document describes. It doesn't decide and it doesn't promise:
 
@@ -21,5 +21,5 @@ A knowledge document describes. It doesn't decide and it doesn't promise:
 | Document | What it covers | Source |
 | --- | --- | --- |
 | [running-in-docker.md](running-in-docker.md) | How to run the image, the tags, what's in `/data`, the health check, and every `.env` setting | Written for [#5](https://github.com/bradreimer/trmnl-byos-aspnet/issues/5) on 2026-12-06 |
-| [running-on-schnorbit.md](running-on-schnorbit.md) | How to deploy on Schnorbit, move from the 2025 setup, push metrics, and show doorbell compliments | Updated for [#5](https://github.com/bradreimer/trmnl-byos-aspnet/issues/5) on 2026-12-06 |
+| [running-on-a-home-lab.md](running-on-a-home-lab.md) | How to deploy on a home lab, move from the 2025 setup, push metrics, and show doorbell compliments | Updated for [#5](https://github.com/bradreimer/trmnl-byos-aspnet/issues/5) on 2026-12-06 |
 | [dashboard-rendering.md](dashboard-rendering.md) | How a display poll becomes a 1-bit PNG, drawing for e-ink, and how to add a card | Read from the code for [#8](https://github.com/bradreimer/trmnl-byos-aspnet/issues/8) on 2026-12-06 |

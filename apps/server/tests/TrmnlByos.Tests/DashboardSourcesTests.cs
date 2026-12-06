@@ -51,8 +51,8 @@ public class DashboardSourcesTests
             ["GET ha/api/states/binary_sensor.front_door"] = (HttpStatusCode.OK, """{"state":"off","attributes":{},"last_changed":"2026-12-06T17:32:00Z"}"""),
             ["GET v1/forecast"] = (HttpStatusCode.OK, OpenMeteoSample),
             ["GET tagger/metrics/pets-per-library"] = (HttpStatusCode.OK, """{"libraries":[{"library":"a","dogs_detected":10,"dogs_identified":8,"cats_detected":5,"cats_identified":4},{"library":"b","dogs_detected":1,"dogs_identified":1,"cats_detected":0,"cats_identified":0}]}"""),
-            ["GET tagger/metrics/friends-in-frame"] = (HttpStatusCode.OK, """{"nodes":[{"id":1,"name":"Rory","species":"cat","image_count":4},{"id":2,"name":"Hermann","species":"dog","image_count":9}],"edges":[]}"""),
-            ["GET floppy/api/scores/top"] = (HttpStatusCode.OK, """{"week":[{"name":"Brad","score":41,"achievedAt":"2026-12-06T10:00:00Z"}],"year":[],"allTime":[]}"""),
+            ["GET tagger/metrics/friends-in-frame"] = (HttpStatusCode.OK, """{"nodes":[{"id":1,"name":"Ziggy","species":"cat","image_count":4},{"id":2,"name":"Maple","species":"dog","image_count":9}],"edges":[]}"""),
+            ["GET floppy/api/scores/top"] = (HttpStatusCode.OK, """{"week":[{"name":"Alex","score":41,"achievedAt":"2026-12-06T10:00:00Z"}],"year":[],"allTime":[]}"""),
             ["GET up/health"] = (HttpStatusCode.OK, "ok"),
             ["GET down/health"] = (HttpStatusCode.ServiceUnavailable, "no"),
         });
@@ -111,7 +111,7 @@ public class DashboardSourcesTests
         Assert.IsNotNull(data.Pack);
         Assert.AreEqual(16, data.Pack.Detected);
         Assert.AreEqual(13, data.Pack.Identified);
-        Assert.AreEqual("Hermann", data.Pack.TopPets[0].Name);
+        Assert.AreEqual("Maple", data.Pack.TopPets[0].Name);
 
         Assert.AreEqual(41, data.WeeklyScores!.Single().Score);
 
@@ -127,7 +127,7 @@ public class DashboardSourcesTests
     {
         var handler = new RouteHandler(new Dictionary<string, (HttpStatusCode, string)>
         {
-            ["GET floppy/api/scores/top"] = (HttpStatusCode.OK, """{"week":[{"name":"Wendi","score":37}],"year":[],"allTime":[]}"""),
+            ["GET floppy/api/scores/top"] = (HttpStatusCode.OK, """{"week":[{"name":"Sam","score":37}],"year":[],"allTime":[]}"""),
         });
         var options = new DashboardOptions
         {
@@ -141,7 +141,7 @@ public class DashboardSourcesTests
         Assert.IsNull(data.Weather);
         Assert.IsNull(data.Pack);
         Assert.IsNull(data.Home, "a source that isn't set up stays null");
-        Assert.AreEqual("Wendi", data.WeeklyScores!.Single().Name);
+        Assert.AreEqual("Sam", data.WeeklyScores!.Single().Name);
     }
 
     [TestMethod]

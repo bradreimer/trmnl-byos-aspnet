@@ -4,13 +4,13 @@ Tracking issue: [#11](https://github.com/bradreimer/trmnl-byos-aspnet/issues/11)
 
 ## Purpose
 
-This spec states how a change becomes an image on Schnorbit: which tags exist, what moves them,
+This spec states how a change becomes an image on the home server: which tags exist, what moves them,
 and how the running server reports its version. It matches Floppy Schnauzer's release flow.
 
 ## User story
 
 As the maintainer, I want every merge to main to build an image I can try, and a tag to publish a
-version I trust, so that Schnorbit runs a known version and I can roll back.
+version I trust, so that the home server runs a known version and I can roll back.
 
 ## Goals
 
@@ -21,7 +21,7 @@ version I trust, so that Schnorbit runs a known version and I can roll back.
 ## Non-goals
 
 - Release notes generated from commits.
-- Deploying to Schnorbit automatically. The maintainer pulls the image.
+- Deploying to the home server automatically. The maintainer pulls the image.
 
 ## Requirements
 
@@ -55,7 +55,7 @@ version I trust, so that Schnorbit runs a known version and I can roll back.
    git tag v0.2.0 && git push origin v0.2.0
    ```
 
-1. On Schnorbit, pull and restart, as [Running on Schnorbit](../knowledge/running-on-schnorbit.md)
+1. On the home server, pull and restart, as [Running on a home lab](../knowledge/running-on-a-home-lab.md)
    shows.
 
 ## Acceptance criteria
