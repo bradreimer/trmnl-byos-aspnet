@@ -64,6 +64,20 @@ public class RendererTests
     }
 
     [TestMethod]
+    public void ServicesCard_Option_SetsTheTitle()
+    {
+        var data = DemoData.Create(s_now, TimeZoneInfo.Utc);
+        DashboardLayout Services(string? option) => new("test", [new LayoutSlot("services", 10, 44, 780, 426, option)]);
+
+        var empty = DashboardRenderer.RenderPng(Services(null), data, s_context);
+        var services = DashboardRenderer.RenderPng(Services("Services"), data, s_context);
+        var named = DashboardRenderer.RenderPng(Services("My server"), data, s_context);
+
+        CollectionAssert.AreEqual(empty, services, "an empty option draws the default title");
+        CollectionAssert.AreNotEqual(services, named, "the option is drawn as the title");
+    }
+
+    [TestMethod]
     public void Registry_IdsAreUnique()
     {
         var ids = CardRegistry.All.Select(c => c.Id).ToList();
