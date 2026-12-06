@@ -85,6 +85,35 @@ round of calls. A device that isn't listed in the settings shows its ID and the 
 > Traefik serves for `*.<your-domain>`, so keep the port published even if you add the
 > Traefik route below. See [ADR-002](../adr/ADR-002-one-container-devices-on-plain-http.md).
 
+## Use your own layout name and title
+
+The layout names and the services card title are generic, so the repository doesn't name your
+server. To use your own, define a layout in `.env`, which is never committed. This copy of
+`homelab` is named `my-server`, and its services card is titled "My server":
+
+```bash
+Dashboard__Layouts__0__Id=my-server
+Dashboard__Layouts__0__Slots__0__Card=services
+Dashboard__Layouts__0__Slots__0__Option=My server
+Dashboard__Layouts__0__Slots__0__X=10
+Dashboard__Layouts__0__Slots__0__Y=44
+Dashboard__Layouts__0__Slots__0__Width=370
+Dashboard__Layouts__0__Slots__0__Height=426
+Dashboard__Layouts__0__Slots__1__Card=pack
+Dashboard__Layouts__0__Slots__1__X=390
+Dashboard__Layouts__0__Slots__1__Y=44
+Dashboard__Layouts__0__Slots__1__Width=400
+Dashboard__Layouts__0__Slots__1__Height=250
+Dashboard__Layouts__0__Slots__2__Card=scores
+Dashboard__Layouts__0__Slots__2__X=390
+Dashboard__Layouts__0__Slots__2__Y=304
+Dashboard__Layouts__0__Slots__2__Width=400
+Dashboard__Layouts__0__Slots__2__Height=166
+Dashboard__Devices__1__Layout=my-server
+```
+
+The preview is at `http://<server>:2300/dashboards/my-server.png`.
+
 ## Update
 
 ```bash

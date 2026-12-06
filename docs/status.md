@@ -54,7 +54,9 @@ These need the maintainer:
 - On the home server, move from `trmnl.env` to `.env`, as
   [Running on a home lab](knowledge/running-on-a-home-lab.md#move-from-the-2025-setup) describes,
   and check both devices.
-- In `.env`, change the second device's layout from its old name to `homelab`, and start the
-  server with `docker/compose.homelab.yml`. The server refuses to start with an unknown layout.
+- Start the server with `docker/compose.homelab.yml`. To keep the second device's old layout
+  name and card title, define that layout in `.env`, as
+  [Running on a home lab](knowledge/running-on-a-home-lab.md#use-your-own-layout-name-and-title)
+  describes. The server refuses to start with an unknown layout.
 - Check one live Open-Meteo answer against the parser, from the home server:
   `curl -s http://<server>:2300/dashboards/home.png -o home.png`.

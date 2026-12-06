@@ -5,7 +5,7 @@ using TrmnlByos.Dashboard.Drawing;
 
 namespace TrmnlByos.Dashboard.Cards;
 
-/// <summary>Health checks on the home lab. A service that is down is drawn first, as a solid black band.</summary>
+/// <summary>Health checks on the home lab. A service that is down is drawn first, as a solid black band. Option: the title; "Services" when empty.</summary>
 public sealed class ServicesCard : IDashboardCard
 {
     /// <inheritdoc/>
@@ -18,7 +18,8 @@ public sealed class ServicesCard : IDashboardCard
         Chrome.Frame(canvas, card);
         var services = context.Data.Services;
         var right = services is { Count: > 0 } ? $"{services.Count(s => s.IsUp)} of {services.Count} up" : null;
-        Chrome.Title(canvas, card, "Services", right: right);
+        var title = string.IsNullOrWhiteSpace(context.Option) ? "Services" : context.Option;
+        Chrome.Title(canvas, card, title, right: right);
 
         if (services is null || services.Count == 0)
         {
