@@ -13,9 +13,6 @@ public sealed class PackCard : IDashboardCard
     public string Id => "pack";
 
     /// <inheritdoc/>
-    public string Description => "The top 5 named pets from immich-dog-tagger, by photo count.";
-
-    /// <inheritdoc/>
     public void Draw(CardContext context)
     {
         var (canvas, card) = (context.Canvas, context.Bounds);

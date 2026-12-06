@@ -35,8 +35,8 @@ home, my services, and my own numbers, so that I see what matters without openin
 
 ### Devices and layouts
 
-- `Dashboard:Devices` maps a device ID to a layout and a header name. `Dashboard:DefaultLayout`,
-  when set, applies to every other device.
+- `Dashboard:Devices` maps a device ID to a layout and a header name. A device that isn't mapped
+  shows uploaded images.
 - The built-in layouts are `home` (metric, metric bars, weather, home) and `schnorbit`
   (services, pack, scores).
 - `Dashboard:Layouts` adds layouts. A slot is `Card`, `X`, `Y`, `Width`, `Height`, and an
@@ -57,7 +57,6 @@ home, my services, and my own numbers, so that I see what matters without openin
 | `pack` | The top 5 named pets by photo count | `Pack` | |
 | `scores` | This week's top 3 Floppy Schnauzer scores, and a fresh note | `WeeklyScores`, `Note` | |
 
-- `GET /api/dashboard/cards` lists the registered cards with their descriptions.
 - A card whose member is null draws its title and a hint that names the setting, such as
   "Set Dashboard:Weather". It never draws made-up values.
 - A bar with no readings is left empty; it isn't drawn as zero.

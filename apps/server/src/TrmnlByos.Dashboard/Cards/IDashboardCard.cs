@@ -14,9 +14,6 @@ public interface IDashboardCard
     /// <summary>The ID a layout slot names, such as <c>weather</c>.</summary>
     string Id { get; }
 
-    /// <summary>One line for the docs and the landing page.</summary>
-    string Description { get; }
-
     /// <summary>Draws the card. Must not throw for missing data; it draws a hint instead.</summary>
     void Draw(CardContext context);
 }

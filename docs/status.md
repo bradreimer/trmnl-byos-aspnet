@@ -31,6 +31,10 @@ will be `v0.2.0`, after the branch merges and CI passes on `main`.
 - [#11](https://github.com/bradreimer/trmnl-byos-aspnet/issues/11) Merges to `main` push `edge`; a `v*.*.*` tag on a commit that passed CI pushes that
   version and `latest`, for amd64 and arm64. `/health` reports the version, and the image checks
   its own health.
+- [#12](https://github.com/bradreimer/trmnl-byos-aspnet/issues/12) Removed what nothing used: Swagger, coverlet,
+  `Dashboard:DefaultLayout`, `Metrics:Path`, `GET /api/dashboard/cards`, card descriptions,
+  `ScreenInfo.Description`, `TEST_DATA_DIR`, and the two deploy scripts. Only the firmware
+  contract stays stable.
 
 ## In progress
 

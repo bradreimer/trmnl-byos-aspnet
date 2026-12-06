@@ -305,10 +305,7 @@ describe('instructions', () => {
 
   it('the check script runs the tests, and CI runs the check script', () => {
     assertNoProblems(
-      checkCheckScript(read('scripts/check.sh'), {
-        hasServer: entries('apps').includes('server'),
-        hasWeb: entries('apps').includes('web'),
-      }).map((p) => `scripts/check.sh: ${p}`),
+      checkCheckScript(read('scripts/check.sh')).map((p) => `scripts/check.sh: ${p}`),
     );
     assert.match(read('.github/workflows/ci.yml'), /scripts\/check\.sh/, 'CI must run scripts/check.sh');
     assert.match(read('package.json'), /"test":\s*"node --test/, 'package.json needs a test script');

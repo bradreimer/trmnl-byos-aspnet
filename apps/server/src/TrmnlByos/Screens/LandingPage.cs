@@ -11,37 +11,6 @@ namespace TrmnlByos.Screens;
 /// <summary>The HTML page at <c>/</c>: service details, dashboard previews, and the devices seen so far.</summary>
 internal static class LandingPage
 {
-    private static string FormatRelativeTime(DateTimeOffset value, DateTimeOffset nowUtc)
-    {
-        if (value == DateTimeOffset.MinValue)
-        {
-            return "never";
-        }
-
-        var elapsed = nowUtc - value;
-        if (elapsed < TimeSpan.Zero)
-        {
-            elapsed = TimeSpan.Zero;
-        }
-
-        if (elapsed < TimeSpan.FromMinutes(1))
-        {
-            return "just now";
-        }
-
-        if (elapsed < TimeSpan.FromHours(1))
-        {
-            return $"{(int)elapsed.TotalMinutes}m ago";
-        }
-
-        if (elapsed < TimeSpan.FromDays(1))
-        {
-            return $"{(int)elapsed.TotalHours}h ago";
-        }
-
-        return $"{(int)elapsed.TotalDays}d ago";
-    }
-
     private static string FormatTimestampWithRelative(DateTimeOffset value, DateTimeOffset nowUtc)
     {
         if (value == DateTimeOffset.MinValue)
@@ -49,9 +18,7 @@ internal static class LandingPage
             return "never";
         }
 
-        var utcText = value.ToString("u", CultureInfo.InvariantCulture);
-        var relativeText = FormatRelativeTime(value, nowUtc);
-        return $"{utcText} ({relativeText})";
+        return $"{value.ToString("u", CultureInfo.InvariantCulture)} ({DashboardMath.FormatAgo(value, nowUtc)})";
     }
 
     public static string Build(IReadOnlyCollection<ScreenInfo> activeScreens, DateTimeOffset startedAtUtc, DateTimeOffset nowUtc, string version, IEnumerable<string> layoutIds)

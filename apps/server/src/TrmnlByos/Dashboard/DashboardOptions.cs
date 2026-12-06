@@ -7,7 +7,7 @@ namespace TrmnlByos.Dashboard;
 /// <summary>
 /// Settings for server-drawn dashboards, bound from the <c>Dashboard</c> section. Every source is
 /// optional: leave it empty and its cards say "not set up". When no device is mapped to a layout,
-/// the server keeps its upload-only behavior. See docs/specs/dashboards.md.
+/// it shows uploaded images. See docs/specs/dashboards.md.
 /// </summary>
 public sealed class DashboardOptions
 {
@@ -24,9 +24,6 @@ public sealed class DashboardOptions
 
     /// <summary>Seconds to reuse fetched data before calling the sources again.</summary>
     public int CacheSeconds { get; set; } = 60;
-
-    /// <summary>Layout for devices that aren't listed in <see cref="Devices"/>. Leave empty to keep the upload flow for them.</summary>
-    public string? DefaultLayout { get; set; }
 
     /// <summary>Devices that show a dashboard.</summary>
     public List<DashboardDevice> Devices { get; set; } = [];

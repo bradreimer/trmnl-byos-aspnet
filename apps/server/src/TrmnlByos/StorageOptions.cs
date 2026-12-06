@@ -10,30 +10,20 @@ public sealed class StorageOptions
 {
     private StorageOptions(string dataDirectory) => DataDirectory = dataDirectory;
 
-    /// <summary>The directory, which exists and is writable.</summary>
+    /// <summary>The directory, which exists.</summary>
     public string DataDirectory { get; }
 
     /// <summary>
-    /// Uses <c>Storage:DataDirectory</c>, then <c>TEST_DATA_DIR</c>, then <c>/data</c> when it
-    /// exists, then a folder in the temp directory. Creates the directory.
+    /// Uses <c>Storage:DataDirectory</c> when it's set, else <c>/data</c> when it exists, else a
+    /// <c>trmnl-data</c> folder in the temp directory, and creates it. A directory that can't be
+    /// created stops the server.
     /// </summary>
     public static StorageOptions Resolve(IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        var fallback = Path.Combine(Path.GetTempPath(), "trmnl-data");
-        var chosen = configuration["Storage:DataDirectory"]
-            ?? Environment.GetEnvironmentVariable("TEST_DATA_DIR")
-            ?? (Directory.Exists("/data") ? "/data" : fallback);
-        try
-        {
-            Directory.CreateDirectory(chosen);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            chosen = fallback;
-            Directory.CreateDirectory(chosen);
-        }
-
-        return new StorageOptions(chosen);
+        var directory = configuration["Storage:DataDirectory"]
+            ?? (Directory.Exists("/data") ? "/data" : Path.Combine(Path.GetTempPath(), "trmnl-data"));
+        Directory.CreateDirectory(directory);
+        return new StorageOptions(directory);
     }
 }

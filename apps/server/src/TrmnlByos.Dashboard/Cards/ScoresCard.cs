@@ -13,9 +13,6 @@ public sealed class ScoresCard : IDashboardCard
     public string Id => "scores";
 
     /// <inheritdoc/>
-    public string Description => "This week's top 3 Floppy Schnauzer scores, and a fresh pushed note.";
-
-    /// <inheritdoc/>
     public void Draw(CardContext context)
     {
         var (canvas, card) = (context.Canvas, context.Bounds);

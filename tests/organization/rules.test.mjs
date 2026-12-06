@@ -260,26 +260,19 @@ describe('checkTextFormat', () => {
 describe('checkCheckScript', () => {
   const base = '#!/usr/bin/env bash\nset -euo pipefail\nnpm test\n';
   const server = 'dotnet format --verify-no-changes\ndotnet build -warnaserror\ndotnet test\n';
-  const web = '(cd apps/web && npm run format:check && npm run lint && npm run typecheck && npm test)\n';
 
-  it('needs only the organization tests when no app exists', () => {
-    assert.deepEqual(checkCheckScript(base, { hasServer: false, hasWeb: false }), []);
-    assert.match(checkCheckScript('echo ok\n', { hasServer: false, hasWeb: false }).join(), /npm test/);
+  it('needs the organization tests', () => {
+    assert.match(checkCheckScript('echo ok\n' + server).join(), /npm test/);
   });
 
-  it('needs the .NET steps once apps/server exists', () => {
-    assert.equal(checkCheckScript(base, { hasServer: true, hasWeb: false }).length, 3);
-    assert.deepEqual(checkCheckScript(base + server, { hasServer: true, hasWeb: false }), []);
-  });
-
-  it('needs the UI steps once apps/web exists', () => {
-    assert.equal(checkCheckScript(base, { hasServer: false, hasWeb: true }).length, 4);
-    assert.deepEqual(checkCheckScript(base + web, { hasServer: false, hasWeb: true }), []);
+  it('needs the .NET steps', () => {
+    assert.equal(checkCheckScript(base).length, 3);
+    assert.deepEqual(checkCheckScript(base + server), []);
   });
 
   it('ignores a step that is only mentioned in a comment', () => {
     const commented = base + '# dotnet format --verify-no-changes\n# dotnet build\n# dotnet test\n';
-    assert.equal(checkCheckScript(commented, { hasServer: true, hasWeb: false }).length, 3);
+    assert.equal(checkCheckScript(commented).length, 3);
   });
 });
 

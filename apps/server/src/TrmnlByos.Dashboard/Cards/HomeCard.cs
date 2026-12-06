@@ -14,9 +14,6 @@ public sealed class HomeCard : IDashboardCard
     public string Id => "home";
 
     /// <inheritdoc/>
-    public string Description => "Home sensor rows, the last front-door activity, and a fresh pushed note.";
-
-    /// <inheritdoc/>
     public void Draw(CardContext context)
     {
         var (canvas, card) = (context.Canvas, context.Bounds);

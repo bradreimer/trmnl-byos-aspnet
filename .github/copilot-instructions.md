@@ -29,7 +29,7 @@
 ## Implementation expectations
 
 - Make small, focused changes with tests.
-- Don't remove or rename an endpoint or a JSON field. The firmware contract is `docs/specs/firmware-api.md`.
+- Keep the firmware contract in `docs/specs/firmware-api.md` stable. Everything else may change: no aliases or compatibility shims, and remove features nothing uses.
 - A card is one class in `Cards/` and one line in `CardRegistry`. A source is one class in `Dashboard/Sources/` and one line in `AddDashboards`.
 - Private instance fields start with `m_`, private static fields with `s_`. Tests use MSTest.
 - Reference the work item in the commit body, for example `Closes #123`.

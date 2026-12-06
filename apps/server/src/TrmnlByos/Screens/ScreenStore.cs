@@ -119,7 +119,6 @@ public sealed class ScreenStore
             static (key, state) => new ScreenInfo(
                 Id: key,
                 Name: $"Screen {key}",
-                Description: null,
                 LastUpdated: state.Now,
                 LastScreenFetched: DateTimeOffset.MinValue,
                 ImagePath: state.Path,

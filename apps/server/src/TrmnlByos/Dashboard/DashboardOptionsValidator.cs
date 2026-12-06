@@ -107,11 +107,6 @@ public sealed partial class DashboardOptionsValidator : IValidateOptions<Dashboa
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(options.DefaultLayout) && !known.Contains(options.DefaultLayout))
-        {
-            problems.Add($"Dashboard:DefaultLayout \"{options.DefaultLayout}\" doesn't exist. Layouts: {string.Join(", ", known)}.");
-        }
-
         if (!string.IsNullOrWhiteSpace(options.TimeZone) && !TimeZoneInfo.TryFindSystemTimeZoneById(options.TimeZone, out _))
         {
             problems.Add($"Dashboard:TimeZone \"{options.TimeZone}\" isn't a known time zone.");

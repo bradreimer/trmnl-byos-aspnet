@@ -44,7 +44,7 @@ that the repository stays organized without me policing it.
 - Required: `.editorconfig`, `.env.example`, `.github/`, `.gitignore`, `.nvmrc`, `CLAUDE.md`,
   `CONTRIBUTING.md`, `LICENSE`, `README.md`, `apps/`, `docker/`, `docs/`, `package.json`,
   `scripts/`, and `tests/`.
-- Allowed when needed: `.dockerignore`, `.gitattributes`, and `package-lock.json`.
+- Allowed when needed: `.dockerignore`.
 - Nothing else is tracked at the root.
 - `apps/` holds exactly `server`, the .NET solution.
 

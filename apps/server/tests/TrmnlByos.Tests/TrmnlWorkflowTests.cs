@@ -11,7 +11,7 @@ namespace TrmnlByos.Tests;
 [TestClass]
 public class TrmnlWorkflowTests
 {
-    private WebApplicationFactory<Program> m_factory = null!;
+    private TrmnlWebApplicationFactory m_factory = null!;
     private HttpClient m_client = null!;
     private const string s_TestDeviceId = "AA:BB:CC:DD:EE:FF";
 
@@ -382,18 +382,17 @@ public class TrmnlWorkflowTests
         }
 
         // Assert
-        var testDataDir = Environment.GetEnvironmentVariable("TEST_DATA_DIR");
-        Assert.IsFalse(string.IsNullOrWhiteSpace(testDataDir));
+        var testDataDir = m_factory.DataDirectory;
 
         foreach (var stalePath in uploadedPaths.Take(2))
         {
-            var staleFilePath = Path.Combine(testDataDir!, Path.GetFileName(stalePath));
+            var staleFilePath = Path.Combine(testDataDir, Path.GetFileName(stalePath));
             Assert.IsFalse(File.Exists(staleFilePath), $"Expected stale image to be deleted: {staleFilePath}");
         }
 
         foreach (var retainedPath in uploadedPaths.Skip(2))
         {
-            var retainedFilePath = Path.Combine(testDataDir!, Path.GetFileName(retainedPath));
+            var retainedFilePath = Path.Combine(testDataDir, Path.GetFileName(retainedPath));
             Assert.IsTrue(File.Exists(retainedFilePath), $"Expected retained image to exist: {retainedFilePath}");
         }
     }

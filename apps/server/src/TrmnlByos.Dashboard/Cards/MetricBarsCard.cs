@@ -13,9 +13,6 @@ public sealed class MetricBarsCard : IDashboardCard
     public string Id => "metric-bars";
 
     /// <inheritdoc/>
-    public string Description => "A metric's daily or weekly bars, labeled, from a zero baseline.";
-
-    /// <inheritdoc/>
     public void Draw(CardContext context)
     {
         var (canvas, card) = (context.Canvas, context.Bounds);

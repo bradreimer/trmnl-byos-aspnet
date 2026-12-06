@@ -18,18 +18,25 @@ it, and where it's enforced. If a guideline and another document disagree, fix t
 **Enforced by.** The fixed sections of ADRs and specs, which a test checks, and review. A reviewer
 rejects a document that a newcomer couldn't act on.
 
-## 2. Keep the project cleanly organized at all times
+## 2. Keep the project clean, simple, and organized at all times
 
-**Rule.** Every file has one correct place. When the organization stops fitting, stop and
-reorganize before adding more.
+**Rule.** Every file has one correct place, and every feature has a reason to exist. When the
+organization stops fitting, or a feature has no user, stop and clean up before adding more.
 
 **Method.**
 
 - Follow [specs/project-organization.md](specs/project-organization.md).
+- Prefer the simplest design that works: one class per job (SOLID), no speculative options, and
+  no second way to do the same thing.
+- Reevaluate features as you work. Remove a setting, endpoint, or script that nothing uses. This
+  is a personal project, so a removal needs no deprecation period, alias, or compatibility shim.
+  The one exception is the firmware contract in [specs/firmware-api.md](specs/firmware-api.md):
+  the devices can't be changed, so it stays stable.
 - When a new kind of file has no home, update that spec and its tests first, then add the file.
 - A reorganization is its own work item and its own commit, separate from feature work.
 
-**Enforced by.** The tests in `tests/organization/`, run by `./scripts/check.sh` and CI.
+**Enforced by.** The tests in `tests/organization/`, run by `./scripts/check.sh` and CI, and
+review, which asks what each new feature is for.
 
 ## 3. Handle secrets through the environment, starting with `.env`, and fail fast
 

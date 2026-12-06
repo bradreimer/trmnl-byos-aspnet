@@ -1,11 +1,10 @@
 // Copyright (c) 2026 Brad Reimer. Licensed under the MIT License.
 
-using TrmnlByos.Dashboard.Cards;
 using TrmnlByos.Models;
 
 namespace TrmnlByos.Dashboard;
 
-/// <summary>Dashboard previews, the card list, and the note endpoint.</summary>
+/// <summary>Dashboard previews and the note endpoint.</summary>
 internal static class DashboardEndpoints
 {
     /// <summary>The longest note, in characters.</summary>
@@ -24,9 +23,6 @@ internal static class DashboardEndpoints
             var png = await dashboards.RenderAsync(found, string.IsNullOrWhiteSpace(device) ? "TRMNL" : device, null, null, cancellationToken).ConfigureAwait(false);
             return Results.File(png, "image/png");
         });
-
-        // GET /api/dashboard/cards: the cards a layout can use.
-        app.MapGet("/api/dashboard/cards", () => Results.Ok(CardRegistry.All.Select(c => new { id = c.Id, description = c.Description })));
 
         // POST /api/dashboard/note { "text": "...", "title": "Doorbell" }: shows a short message for 12 hours.
         app.MapPost("/api/dashboard/note", (NoteRequest note, DashboardService dashboards) =>

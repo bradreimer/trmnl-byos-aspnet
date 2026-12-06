@@ -7,9 +7,6 @@
     <!-- The runtime identifier is passed at publish time, for example -r linux-x64. -->
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Swashbuckle.AspNetCore" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="../TrmnlByos.Dashboard/TrmnlByos.Dashboard.csproj" />
   </ItemGroup>
 </Project>

@@ -39,7 +39,7 @@ internal static class FirmwareEndpoints
 
         var screen = store.Screens.AddOrUpdate(
             screenId,
-            static (key, s) => new ScreenInfo(key, $"Screen {key}", null, DateTimeOffset.MinValue, DateTimeOffset.MinValue, null, s.DeviceId, s.Model, s.Firmware, s.RefreshRate, s.Now),
+            static (key, s) => new ScreenInfo(key, $"Screen {key}", DateTimeOffset.MinValue, DateTimeOffset.MinValue, null, s.DeviceId, s.Model, s.Firmware, s.RefreshRate, s.Now),
             static (_, existing, s) => existing with
             {
                 LastSeen = s.Now,
@@ -98,7 +98,7 @@ internal static class FirmwareEndpoints
 
         var screen = store.Screens.AddOrUpdate(
             screenId,
-            static (key, s) => new ScreenInfo(key, $"Screen {key}", null, DateTimeOffset.MinValue, s.Now, null, s.DeviceId, s.Model, s.Firmware, s.RefreshRate, s.Now)
+            static (key, s) => new ScreenInfo(key, $"Screen {key}", DateTimeOffset.MinValue, s.Now, null, s.DeviceId, s.Model, s.Firmware, s.RefreshRate, s.Now)
             {
                 BatteryVoltage = s.Battery,
                 WifiRssi = s.Rssi,

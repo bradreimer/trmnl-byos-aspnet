@@ -151,15 +151,6 @@ public class TrmnlDashboardTests
     }
 
     [TestMethod]
-    public async Task Dashboard_Cards_ListsEveryRegisteredCard()
-    {
-        var cards = await m_client.GetFromJsonAsync<List<Dictionary<string, string>>>("/api/dashboard/cards");
-
-        Assert.IsNotNull(cards);
-        CollectionAssert.IsSubsetOf(new[] { "metric", "metric-bars", "weather", "home", "services", "pack", "scores" }, cards.Select(c => c["id"]).ToArray());
-    }
-
-    [TestMethod]
     public async Task Dashboard_ConfiguredLayout_RendersAndReplacesNothingElse()
     {
         var response = await m_client.GetAsync("/dashboards/weather-only.png");

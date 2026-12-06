@@ -26,12 +26,6 @@ docker compose -f docker/compose.yml --env-file .env up -d --build
 `docker/compose.yml` builds `docker/Dockerfile`, publishes port 2300, loads `.env`, and mounts the
 named volume `trmnl-data` on `/data`.
 
-## Run without Compose, with updates
-
-`scripts/deploy.sh` pulls `latest`, runs it on port 2300 with `~/trmnl-data` mounted on `/data`
-and `.env` loaded when it exists, and starts an updater container that checks for a new image
-every hour. `scripts/update-container.sh` is the same update loop as a plain shell script.
-
 ## Image tags
 
 | Tag | What it is |
@@ -87,7 +81,7 @@ and stops with a message that names a wrong one.
 | `Dashboard__Devices__1__Name` | `TRMNL-002` | |
 | `Dashboard__Devices__1__Layout` | `schnorbit` | |
 
-Other dashboard settings, such as `Dashboard__CacheSeconds`, `Dashboard__DefaultLayout`, and
+Other dashboard settings, such as `Dashboard__CacheSeconds` and
 `Dashboard__Layouts`, are described in the [dashboards spec](../specs/dashboards.md).
 
 ### Metrics

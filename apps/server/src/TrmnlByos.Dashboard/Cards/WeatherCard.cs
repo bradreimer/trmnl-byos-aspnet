@@ -13,9 +13,6 @@ public sealed class WeatherCard : IDashboardCard
     public string Id => "weather";
 
     /// <inheritdoc/>
-    public string Description => "Current conditions, today's high and low, and the next 5 days.";
-
-    /// <inheritdoc/>
     public void Draw(CardContext context)
     {
         var (canvas, card) = (context.Canvas, context.Bounds);

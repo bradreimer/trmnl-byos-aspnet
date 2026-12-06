@@ -20,7 +20,7 @@ export const ROOT_REQUIRED = [
   'tests',
 ];
 
-export const ROOT_OPTIONAL = ['.dockerignore', '.gitattributes', 'package-lock.json'];
+export const ROOT_OPTIONAL = ['.dockerignore'];
 
 export const APPS_ENTRIES = ['server'];
 
@@ -446,30 +446,16 @@ export function checkTextFormat(text) {
 }
 
 export const SERVER_CHECKS = ['dotnet format --verify-no-changes', 'dotnet build', 'dotnet test'];
-export const WEB_CHECKS = [
-  'npm run format:check',
-  'npm run lint',
-  'npm run typecheck',
-  'npm test',
-];
 
-/** The check script runs the organization tests, plus the steps for each stack that exists. */
-export function checkCheckScript(script, { hasServer, hasWeb }) {
+/** The check script runs the organization tests and the .NET checks, and stops at the first failure. */
+export function checkCheckScript(script) {
   const problems = [];
   const lines = script.split('\n').filter((line) => !line.trim().startsWith('#'));
   const runs = (command) => lines.some((line) => line.includes(command));
   if (!runs('npm test')) problems.push('must run "npm test"');
   if (!runs('set -euo pipefail')) problems.push('must use "set -euo pipefail" so a failure stops it');
-  if (hasServer) {
-    for (const command of SERVER_CHECKS) {
-      if (!runs(command)) problems.push(`apps/server exists, so it must run "${command}"`);
-    }
-  }
-  if (hasWeb) {
-    if (!runs('apps/web')) problems.push('apps/web exists, so it must run the checks in apps/web');
-    for (const command of WEB_CHECKS.slice(0, 3)) {
-      if (!runs(command)) problems.push(`apps/web exists, so it must run "${command}"`);
-    }
+  for (const command of SERVER_CHECKS) {
+    if (!runs(command)) problems.push(`must run "${command}"`);
   }
   return problems;
 }

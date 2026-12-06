@@ -56,8 +56,7 @@ phone shortcut, or a Home Assistant entity, so that the chart shows months, not 
 ### Storage
 
 - Readings are appended to `metrics.jsonl` in the data directory (`/data` in the image), one JSON
-  object per line: `m` (metric ID), `t` (ISO 8601 time), and `v` (value). `Metrics:Path`
-  overrides the file.
+  object per line: `m` (metric ID), `t` (ISO 8601 time), and `v` (value).
 - At startup, lines that don't parse and readings older than 400 days are dropped, and the file is
   rewritten.
 

@@ -32,6 +32,6 @@ with one interface, one explicit registry, and one shared input.
 
 ## Consequences
 
-- `GET /api/dashboard/cards` lists the cards from the registry, so the docs and the server agree.
+- `CardRegistry.All` is the one list of cards; the table in the dashboards spec mirrors it.
 - A layout can mix cards from any source, such as the weather beside the pack.
 - Cards can't call services. Anything a card needs must first be a member of `DashboardData`.

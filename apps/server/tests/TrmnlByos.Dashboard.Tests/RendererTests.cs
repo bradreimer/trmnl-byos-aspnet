@@ -51,12 +51,11 @@ public class RendererTests
     }
 
     [TestMethod]
-    public void Registry_IdsAreUniqueAndDescribed()
+    public void Registry_IdsAreUnique()
     {
         var ids = CardRegistry.All.Select(c => c.Id).ToList();
 
         Assert.AreEqual(ids.Count, ids.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.IsTrue(CardRegistry.All.All(c => !string.IsNullOrWhiteSpace(c.Description)));
         Assert.IsNotNull(CardRegistry.Find("METRIC"), "lookup ignores case");
     }
 

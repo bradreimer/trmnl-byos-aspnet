@@ -28,8 +28,8 @@ Seven guidelines apply to every change. The full text, with the method for each,
 
 1. **Be plain.** Every document and design states its intention and its methodology. Name the
    mechanism, use numbers, and say what isn't known yet.
-2. **Stay organized.** The project is always in a cleanly organized state. Stop and reorganize
-   when the layout stops fitting, as its own work item.
+2. **Stay clean and simple.** Every file has one place, and every feature has a reason. Remove
+   what nothing uses, and reorganize when the layout stops fitting, as its own work item.
 3. **Protect secrets, fail fast.** Settings and secrets come from environment variables, starting
    with `.env`. Never commit or log a secret. A wrong setting stops the server at startup.
 4. **C# server, SkiaSharp drawing.** The server is ASP.NET Core in `apps/server`.
@@ -96,8 +96,9 @@ When documents disagree, the order of authority is: ADRs, then specs, then knowl
 
 ## Working conventions
 
-- Don't remove or rename an existing endpoint, or change a JSON field name, without versioning.
-  Prefer additive changes.
+- Keep the firmware contract in [docs/specs/firmware-api.md](docs/specs/firmware-api.md) stable:
+  the devices can't be changed. Everything else is free to change. Don't add aliases or
+  compatibility shims; remove what nothing uses.
 - Add an endpoint in the `Map...` extension of its folder, not in `Program.cs`, and give it an
   integration test through `WebApplicationFactory<Program>` (see `TrmnlWebApplicationFactory`).
 - Add a setting to `DashboardOptions`, its rule to `DashboardOptionsValidator`, its line to

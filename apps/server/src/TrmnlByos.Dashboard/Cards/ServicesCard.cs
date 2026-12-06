@@ -12,9 +12,6 @@ public sealed class ServicesCard : IDashboardCard
     public string Id => "services";
 
     /// <inheritdoc/>
-    public string Description => "Health checks, with services that are down first, in solid black bands.";
-
-    /// <inheritdoc/>
     public void Draw(CardContext context)
     {
         var (canvas, card) = (context.Canvas, context.Bounds);

@@ -15,8 +15,6 @@ if (args is [HealthCheck.Command])
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto);
 
@@ -42,9 +40,6 @@ app.Use(async (context, next) =>
     logger.LogInformation("{Method} {Path} -> {StatusCode} (Device: {DeviceId})",
         context.Request.Method, context.Request.Path, context.Response.StatusCode, deviceId);
 });
-
-app.UseSwagger();
-app.UseSwaggerUI();
 
 app.MapFirmware();
 app.MapDashboards();

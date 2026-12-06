@@ -28,7 +28,7 @@ public static class DashboardServiceCollectionExtensions
             client.DefaultRequestHeaders.UserAgent.ParseAdd("trmnl-byos-aspnet");
         });
 
-        var metricsPath = configuration["Metrics:Path"] ?? Path.Combine(storage.DataDirectory, "metrics.jsonl");
+        var metricsPath = Path.Combine(storage.DataDirectory, "metrics.jsonl");
         services.AddSingleton(sp => new MetricStore(metricsPath, sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<MetricStore>>()));
         services.AddSingleton<HomeAssistantClient>();
 

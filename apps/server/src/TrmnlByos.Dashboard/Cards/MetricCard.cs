@@ -11,9 +11,6 @@ public sealed class MetricCard : IDashboardCard
     /// <inheritdoc/>
     public string Id => "metric";
 
-    /// <inheritdoc/>
-    public string Description => "A tracked number in large type, with its last 24 hours as a sparkline.";
-
     /// <summary>Finds the metric a slot asks for: the option's ID, or the first metric.</summary>
     internal static MetricSeries? Select(DashboardData data, string? option) =>
         option is not null && data.Metrics.TryGetValue(option, out var named) ? named : data.Metrics.Values.FirstOrDefault();
