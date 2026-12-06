@@ -63,17 +63,17 @@ public static class DemoData
                 Identified: 4390,
                 TopPets:
                 [
-                    new("Hermann", "dog", 2140),
-                    new("Rory", "cat", 1288),
+                    new("Maple", "dog", 2140),
+                    new("Ziggy", "cat", 1288),
                     new("Biscuit", "dog", 512),
                     new("Mochi", "cat", 301),
                     new("Pepper", "dog", 149),
                 ]),
             WeeklyScores:
             [
-                new("Brad", 41),
-                new("Wendi", 37),
-                new("Hermann", 12),
+                new("Alex", 41),
+                new("Sam", 37),
+                new("Maple", 12),
             ],
             Services:
             [
